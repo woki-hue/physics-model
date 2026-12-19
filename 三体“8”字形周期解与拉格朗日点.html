@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三体问题：经典“8”字形周期解与拉格朗日点实验室</title>
+  <style>
+    /* ==========================================================================
+       1. 深空天体力学实验室视觉设计令牌 (#070b14 -> #0f172a -> #1e293b)
+       ========================================================================== */
+    :root {
+      --bg-void: #070b14;
+      --bg-deep: #0b1120;
+      --bg-panel: rgba(15, 23, 42, 0.92);
+      --bg-sub: rgba(9, 14, 28, 0.86);
+      --border-dim: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.42);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --c-cyan: #38bdf8;      /* 天体1 / 洛希临界等势面: 霓虹青 */
+      --c-amber: #fbbf24;     /* 天体2 / 主星M2 / L4-L5: 琥珀金 */
+      --c-coral: #fb7185;     /* 天体3 / 势能 / L1-L3鞍点: 珊瑚红 */
+      --c-emerald: #10b981;   /* 守恒量 / 线性稳定状态: 翡翠绿 */
+      --c-violet: #a78bfa;    /* 探测器 / 动能: 紫罗兰 */
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 14px 36px -10px rgba(2, 6, 23, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.12) 0%, transparent 42%),
+        radial-gradient(circle at 86% 6%, rgba(251, 191, 36, 0.09) 0%, transparent 44%),
+        linear-gradient(180deg, #070b14 0%, #0d1527 55%, #151f36 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-i {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    /* 数学分式与根式排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.85em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    .sqrt-box {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-inner {
+      border-top: 1px solid currentColor;
+      padding: 1px 3px 0;
+      margin-left: 1px;
+    }
+
+    /* ==========================================================================
+       2. 顶部 Header 与天体力学核心方程摘要栏
+       ========================================================================== */
+    .topbar {
+      background: rgba(7, 11, 20, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      font-size: 0.71rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--c-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-formulas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .hf-pill {
+      background: rgba(13, 21, 39, 0.96);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 4px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hf-pill.highlight {
+      border-color: rgba(56, 189, 248, 0.42);
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(14, 42, 66, 0.85));
+    }
+
+    .hf-label {
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hf-pill.highlight .hf-label {
+      color: var(--c-cyan);
+    }
+
+    .hf-math {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       3. 三栏响应式科研仪表盘主网格
+       ========================================================================== */
+    .dashboard-grid {
+      max-width: 1640px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: grid;
+      grid-template-columns: 382px minmax(470px, 1.35fr) 365px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1360px) {
+      .dashboard-grid {
+        grid-template-columns: 372px 1fr;
+      }
+      .right-telemetry-col {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .right-telemetry-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .dashboard-grid {
+        padding: 10px 10px 22px;
+      }
+      .topbar-inner {
+        padding: 9px 12px;
+      }
+    }
+
+    .col-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 8px var(--c-cyan);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. 左侧预设按钮、参数滑块与公式卡片
+       ========================================================================== */
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .preset-btn {
+      width: 100%;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      background: rgba(22, 33, 56, 0.95);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(251, 191, 36, 0.08));
+      border-color: var(--c-cyan);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--c-cyan);
+    }
+
+    .preset-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .preset-desc {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+    }
+
+    .preset-tag {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--c-cyan);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* 稳定性状态横幅 */
+    .stability-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.73rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      background: rgba(16, 185, 129, 0.1);
+      color: #6ee7b7;
+      transition: all 0.2s ease;
+    }
+
+    .stability-banner.unstable {
+      border-color: rgba(251, 113, 133, 0.42);
+      background: rgba(251, 113, 133, 0.12);
+      color: #fda4af;
+    }
+
+    .stability-banner.neutral {
+      border-color: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.1);
+      color: #7dd3fc;
+    }
+
+    /* 参数滑块 */
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 420px) {
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      background: var(--bg-sub);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: var(--radius-md);
+      padding: 7px 9px;
+      transition: opacity 0.2s ease;
+    }
+
+    .slider-card.disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 0.74rem;
+      gap: 4px;
+    }
+
+    .slider-label {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .slider-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      border: 2px solid #070b14;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.65);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    /* 控制按钮栏 */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr 0.9fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ctrl-btn {
+      min-height: 34px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--c-cyan);
+      background: rgba(30, 41, 59, 0.96);
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 5 项可视化图层开关 */
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .switch-pill {
+      position: relative;
+      width: 36px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+
+    .switch-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 0.2s;
+    }
+
+    .switch-pill input:checked + .switch-track {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--c-cyan);
+    }
+
+    .switch-pill input:checked + .switch-track::after {
+      transform: translateX(17px);
+      background: var(--c-cyan);
+    }
+
+    /* 天体力学公式卡片 */
+    .formula-box {
+      background: linear-gradient(160deg, rgba(9, 14, 28, 0.94), rgba(14, 28, 48, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 11px;
+      margin-bottom: 10px;
+    }
+
+    .fb-section {
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .fb-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .fb-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fb-eq {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .fb-note {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* 实时数值指标网 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .metric-cell {
+      background: var(--bg-sub);
+      border: 1px solid rgba(148, 163, 184, 0.13);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .metric-k {
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-v {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    .metric-sub {
+      font-size: 0.64rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 中央主物理视口与右侧实时分析图表
+       ========================================================================== */
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: #060a14;
+    }
+
+    #mainViewportCanvas {
+      display: block;
+      width: 100%;
+      height: 575px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    @media (max-width: 920px) {
+      #mainViewportCanvas {
+        height: 440px;
+      }
+    }
+
+    /* 视口底部交互工具条 */
+    .viewport-toolbar {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-dim);
+      background: rgba(15, 23, 42, 0.95);
+      color: #cbd5e1;
+      font-size: 0.71rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--c-cyan);
+      color: #ffffff;
+    }
+
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 252px;
+    }
+
+    .chart-foot {
+      margin-top: 7px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部标题栏与天体力学核心公式摘要 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12 C 5 7, 10 7, 12 12 C 14 17, 19 17, 19 12 C 19 7, 14 7, 12 12 C 10 17, 5 17, 5 12 Z" stroke="#38bdf8" stroke-width="2.1" />
+            <circle cx="5" cy="12" r="2" fill="#38bdf8" />
+            <circle cx="19" cy="12" r="2" fill="#fbbf24" />
+            <circle cx="12" cy="12" r="2" fill="#fb7185" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>三体问题：经典“8”字形周期解与拉格朗日点实验室</span>
+            <span class="lab-badge">Yoshida 四阶辛积分 · 限制性三体 CR3BP 与洛希等势面</span>
+          </div>
+          <div class="brand-sub">
+            Chenciner-Montgomery 零角动量三体编舞 · 蝴蝶效应微扰崩塌 · L1–L5 平动点与特洛伊稳定囚禁
+          </div>
+        </div>
+      </div>
+
+      <div class="header-formulas">
+        <div class="hf-pill highlight">
+          <div class="hf-label">限制性三体有效势 &Omega;(<i class="math-i">x</i>,<i class="math-i">y</i>) 与雅可比积分</div>
+          <div class="hf-math">
+            &Omega; = <span class="frac"><span>1</span><span>2</span></span>(<i class="math-i">x</i>&sup2;+<i class="math-i">y</i>&sup2;) + <span class="frac"><span>1&minus;&mu;</span><span><i class="math-i">r</i><sub>1</sub></span></span> + <span class="frac"><span>&mu;</span><span><i class="math-i">r</i><sub>2</sub></span></span>, &nbsp;
+            <i class="math-i">C</i><sub>J</sub> = 2&Omega; &minus; <i class="math-i">v</i><sub>rot</sub>&sup2;
+          </div>
+        </div>
+        <div class="hf-pill">
+          <div class="hf-label">L4/L5 劳斯 (Routh) 线性稳定判据</div>
+          <div class="hf-math">
+            &mu; &lt; &mu;<sub>crit</sub> = <span class="frac"><span>1</span><span>2</span></span>(1 &minus; <span class="sqrt-box">&radic;<span class="sqrt-inner"><span class="frac"><span>23</span><span>27</span></span></span></span>) &approx; 0.03852
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 三栏主实验工作区 -->
+  <main class="dashboard-grid">
+    <!-- 左栏：5 个典型工况预设 + 参数滑块 + 5 个图层开关 + 公式卡片 -->
+    <aside class="col-stack">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot"></span>
+            <span>天体动力学工况预设与控制</span>
+          </div>
+          <span class="mono" style="font-size:0.71rem;color:var(--c-cyan);" id="clockBadge">t = 0.000</span>
+        </div>
+
+        <!-- 5 个一键典型工况预设 -->
+        <div class="preset-stack" id="presetGroup">
+          <button type="button" class="preset-btn active" data-preset="figure8">
+            <div>
+              <div class="preset-name">1. 经典“8”字形周期解 (零漂移舞蹈)</div>
+              <div class="preset-desc mono">m₁=m₂=m₃=1, &delta;v=0%, 周期 T &approx; 6.3259</div>
+            </div>
+            <span class="preset-tag mono">辛积分零漂移</span>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="figure8Perturb">
+            <div>
+              <div class="preset-name">2. “8”字解微扰崩塌 (蝴蝶效应)</div>
+              <div class="preset-desc mono">v₃ₓ 微扰 &delta;v = 1.2%, 周期编舞瓦解为混沌散射</div>
+            </div>
+            <span class="preset-tag mono" style="color:#fb7185;background:rgba(251,113,133,0.14);">混沌发散</span>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="lagrangeL45">
+            <div>
+              <div class="preset-name">3. 拉格朗日点 L4/L5 特洛伊稳定囚禁</div>
+              <div class="preset-desc mono">&mu; = 0.020 &lt; &mu;_crit, 共转系下蝌蚪形天平动轨道</div>
+            </div>
+            <span class="preset-tag mono" style="color:#10b981;background:rgba(16,185,129,0.14);">特洛伊囚禁</span>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="lagrangeL12">
+            <div>
+              <div class="preset-name">4. 拉格朗日点 L1/L2 鞍点失稳逃逸</div>
+              <div class="preset-desc mono">&mu; = 0.025, 探测器沿洛希瓣颈部鞍点指数发散</div>
+            </div>
+            <span class="preset-tag mono" style="color:#fbbf24;background:rgba(251,191,36,0.14);">鞍点流形</span>
+          </button>
+
+          <button type="button" class="preset-btn" data-preset="chaoticSlingshot">
+            <div>
+              <div class="preset-name">5. 混沌三体引力弹弓与双星俘获</div>
+              <div class="preset-desc mono">m₁=1.4, m₂=1.0, m₃=0.7 非对称三星密近交会与弹射</div>
+            </div>
+            <span class="preset-tag mono" style="color:#a78bfa;background:rgba(167,139,250,0.14);">引力弹弓</span>
+          </button>
+        </div>
+
+        <!-- L4/L5 线性稳定性实时状态指示横幅 -->
+        <div class="stability-banner neutral" id="stabilityBanner">
+          <span id="stabilityText">一般三体模式：Yoshida 四阶辛积分器运行中</span>
+          <span class="mono" id="stabilityValue">&mu;_crit = 0.03852</span>
+        </div>
+
+        <!-- 连续可调参数滑块 -->
+        <div class="sliders-stack">
+          <div class="slider-pair">
+            <div class="slider-card disabled" id="muSliderCard">
+              <div class="slider-top">
+                <label class="slider-label" for="muSlider">质量比 <i class="math-i">&mu;</i></label>
+                <span class="slider-badge mono" id="muVal">0.020</span>
+              </div>
+              <input type="range" id="muSlider" min="0.005" max="0.150" step="0.001" value="0.020" />
+            </div>
+
+            <div class="slider-card" id="dvSliderCard">
+              <div class="slider-top">
+                <label class="slider-label" for="dvSlider">速度微扰 <i class="math-i">&delta;v</i></label>
+                <span class="slider-badge mono" id="dvVal">0.0%</span>
+              </div>
+              <input type="range" id="dvSlider" min="0.0" max="5.0" step="0.1" value="0.0" />
+            </div>
+          </div>
+
+          <div class="slider-pair">
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="speedSlider">仿真倍速</label>
+                <span class="slider-badge mono" id="speedVal">1.0x</span>
+              </div>
+              <input type="range" id="speedSlider" min="0.2" max="4.0" step="0.1" value="1.0" />
+            </div>
+
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="trailSlider">尾迹长度</label>
+                <span class="slider-badge mono" id="trailVal">480</span>
+              </div>
+              <input type="range" id="trailSlider" min="100" max="1200" step="20" value="480" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 播放控制按钮 -->
+        <div class="btn-row">
+          <button type="button" class="ctrl-btn primary" id="playPauseBtn">
+            <span id="playIcon">❚❚</span>
+            <span id="playText">暂停</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="stepBtn">
+            <span>⏭</span>
+            <span>单步推进</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="resetBtn">
+            <span>↺</span>
+            <span>重置</span>
+          </button>
+        </div>
+
+        <!-- 5 项可视化图层开关 -->
+        <div class="toggles-group">
+          <label class="toggle-row">
+            <span>共转参考系锁定 (Co-rotating Frame)</span>
+            <span class="switch-pill">
+              <input type="checkbox" id="toggleCorotating" />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <span>洛希有效等势面 (Roche Contours)</span>
+            <span class="switch-pill">
+              <input type="checkbox" id="toggleRoche" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <span>拉格朗日点标注 (L1–L5)</span>
+            <span class="switch-pill">
+              <input type="checkbox" id="toggleLagrange" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <span>引力 / 有效合力矢量箭头 (Force Vectors)</span>
+            <span class="switch-pill">
+              <input type="checkbox" id="toggleVectors" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+
+          <label class="toggle-row">
+            <span>质心与参考网格 (Barycenter &amp; Grid)</span>
+            <span class="switch-pill">
+              <input type="checkbox" id="toggleGrid" checked />
+              <span class="switch-track"></span>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 天体力学核心方程与拉格朗日点数值求解表 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+            <span>核心动力学方程与守恒量监测</span>
+          </div>
+          <span class="mono" style="font-size:0.68rem;color:var(--c-emerald);" id="integratorTag">Yoshida 4th</span>
+        </div>
+
+        <div class="formula-box">
+          <div class="fb-section">
+            <div class="fb-tag">
+              <span>1. 牛顿 N 体万有引力方程 (G = 1)</span>
+              <span class="mono">H = T + U = const</span>
+            </div>
+            <div class="fb-eq">
+              <i class="math-i">m</i><sub>i</sub><span class="frac"><span>d&sup2;<b class="math-i">r</b><sub>i</sub></span><span>d<i class="math-i">t</i>&sup2;</span></span> = &minus;&sum;<sub>j&ne;i</sub> <span class="frac"><span><i class="math-i">G m</i><sub>i</sub><i class="math-i">m</i><sub>j</sub>(<b class="math-i">r</b><sub>i</sub> &minus; <b class="math-i">r</b><sub>j</sub>)</span><span>(|<b class="math-i">r</b><sub>i</sub> &minus; <b class="math-i">r</b><sub>j</sub>|&sup2; + &epsilon;&sup2;)<sup>3/2</sup></span></span>
+            </div>
+          </div>
+
+          <div class="fb-section">
+            <div class="fb-tag">
+              <span>2. 圆形限制性三体 (CR3BP) 共转系运动方程</span>
+              <span class="mono">&omega; = 1</span>
+            </div>
+            <div class="fb-eq mono" style="font-size:0.75rem;">
+              x&#776; &minus; 2y&#775; = &part;&Omega;/&part;x, &nbsp; y&#776; + 2x&#775; = &part;&Omega;/&part;y<br />
+              C_J = 2&Omega;(x, y) &minus; (x&#775;&sup2; + y&#775;&sup2;) = const
+            </div>
+          </div>
+
+          <div class="fb-section">
+            <div class="fb-tag">
+              <span>3. 五个拉格朗日平动点 (&nabla;&Omega; = 0)</span>
+              <span class="mono">&mu;_crit &approx; 0.03852</span>
+            </div>
+            <div class="fb-note">
+              共线点 <b style="color:#fb7185;">L1, L2, L3</b> 为鞍点（线性不稳定）；三角点 <b style="color:#10b981;">L4, L5</b> 位于等边三角形顶点，当 &mu; &lt; 0.03852 时受科里奥利力偏转形成稳定天平动囚禁。
+            </div>
+          </div>
+        </div>
+
+        <!-- 实时守恒与平动点坐标格 -->
+        <div class="metrics-grid">
+          <div class="metric-cell">
+            <div class="metric-k" id="m1Label">系统总机械能 E</div>
+            <div class="metric-v mono" style="color:var(--c-cyan);" id="m1Val">-1.28714</div>
+            <div class="metric-sub mono" id="m1Sub">|&Delta;E/E₀| = 0.00e+0</div>
+          </div>
+
+          <div class="metric-cell">
+            <div class="metric-k" id="m2Label">总角动量 L_z / 状态</div>
+            <div class="metric-v mono" style="color:var(--c-emerald);" id="m2Val">0.00000</div>
+            <div class="metric-sub mono" id="m2Sub">周期 T = 6.32591</div>
+          </div>
+
+          <div class="metric-cell">
+            <div class="metric-k" id="m3Label">L1 / L2 鞍点位置</div>
+            <div class="metric-v mono" style="color:var(--c-coral);" id="m3Val">x₁=0.848, x₂=1.147</div>
+            <div class="metric-sub mono" id="m3Sub">L3 位置: x₃ = -1.008</div>
+          </div>
+
+          <div class="metric-cell">
+            <div class="metric-k" id="m4Label">L4 / L5 等边顶点</div>
+            <div class="metric-v mono" style="color:var(--c-amber);" id="m4Val">(0.480, &plusmn;0.866)</div>
+            <div class="metric-sub mono" id="m4Sub">&Omega;(L4) = 1.4901</div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- 中栏：主天体物理交互视口 -->
+    <section class="col-stack">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-emerald);box-shadow:0 0 8px var(--c-emerald);"></span>
+            <span id="viewportTitle">三体轨道演化与洛希等势面主视口</span>
+          </div>
+          <div class="legend-bar" id="viewportLegend">
+            <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>天体 1</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>天体 2</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>天体 3</span>
+          </div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="mainViewportCanvas"></canvas>
+        </div>
+
+        <div class="viewport-toolbar">
+          <span id="viewportHint">操作提示：滚轮缩放视野 · 拖拽平移画布 · 限制性三体模式下点击任意位置投放新探测器</span>
+          <div class="mini-actions">
+            <button type="button" class="mini-btn" id="clearProbesBtn" style="display:none;">清空新增探测器</button>
+            <button type="button" class="mini-btn" id="resetCameraBtn">重置视角 (100%)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏：双联同步实时遥测分析图表 -->
+    <aside class="col-stack right-telemetry-col">
+      <!-- 图表 1：守恒量与轨道能量 / 雅可比积分监测 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot"></span>
+            <span id="chart1Title">守恒量与能量转化监测 E(t) = K + U</span>
+          </div>
+          <span class="mono" style="font-size:0.68rem;color:var(--c-emerald);" id="chart1Badge">严格守恒</span>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="chart1Canvas" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-foot">
+          <span id="chart1Desc">青线为总机械能 E，紫线为动能 K，红线为引力势能 U</span>
+          <span class="mono" style="color:var(--c-cyan);" id="chart1Note">E₀ = -1.2871</span>
+        </div>
+      </div>
+
+      <!-- 图表 2：三体两两间距 r_ij(t) / 探测器到主星距离演化 -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+            <span id="chart2Title">三体两两间距演化 r₁₂(t), r₂₃(t), r₁₃(t)</span>
+          </div>
+          <span class="mono" style="font-size:0.68rem;color:var(--text-secondary);" id="chart2Badge">周期编织波</span>
+        </div>
+        <div class="canvas-shell">
+          <canvas id="chart2Canvas" class="chart-canvas"></canvas>
+        </div>
+        <div class="chart-foot">
+          <span id="chart2Desc">周期解呈现规律的“麻花辫”交叉波形；混沌模式下出现剧烈尖峰</span>
+          <span class="mono" style="color:var(--c-amber);" id="chart2Note">r_min = 0.562</span>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /**
+     * ============================================================================
+     * 三体问题：经典“8”字形周期解与拉格朗日点实验室
+     * 物理与数值计算引擎：
+     *   1. 一般三体引力系统 (G = 1)：采用 Yoshida 4 阶辛积分器 (Yoshida 1990)，
+     *      固定微步长 dt = 0.0005，保证总能量 E 与角动量 L_z 长期演化零漂移。
+     *   2. 圆形限制性三体系统 (CR3BP)：共转参考系下包含离心力与科里奥利力，
+     *      采用固定微步长 4 阶龙格-库塔法 (dt = 0.001)，严格守恒雅可比常数 C_J。
+     *   3. 拉格朗日平动点 L1-L5 精确求解器与 Marching Squares 洛希等势面轮廓缓存。
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const TWO_PI = Math.PI * 2.0;
+      const MU_CRIT = 0.5 * (1.0 - Math.sqrt(23.0 / 27.0)); // ≈ 0.038520896504551
+
+      // Yoshida 4阶辛积分系数
+      const CBRT2 = Math.cbrt(2.0);
+      const Y_W1 = 1.0 / (2.0 - CBRT2);
+      const Y_W0 = -CBRT2 * Y_W1;
+      const Y_C = [0.5 * Y_W1, 0.5 * (Y_W0 + Y_W1), 0.5 * (Y_W0 + Y_W1), 0.5 * Y_W1];
+      const Y_D = [Y_W1, Y_W0, Y_W1, 0.0];
+
+      // 探测器与天体高对比度霓虹配色表
+      const BODY_COLORS = ['#38bdf8', '#fbbf24', '#fb7185'];
+      const PROBE_PALETTE = ['#10b981', '#a78bfa', '#38bdf8', '#fb7185', '#f472b6', '#2dd4bf', '#facc15', '#818cf8'];
+
+      // ==========================================================================
+      // 1. 全局仿真状态与视口相机
+      // ==========================================================================
+      const state = {
+        presetKey: 'figure8',
+        engine: 'general',    // 'general' | 'cr3bp'
+        mu: 0.020,            // CR3BP 质量比 M2 / (M1 + M2)
+        dvPercent: 0.0,       // "8"字解速度微扰百分比 (%)
+        softening: 0.0,       // 引力软化因子 ε (混沌密近散射时设为 0.02)
+        speed: 1.0,           // 仿真时间倍速
+        trailLength: 480,     // 轨道尾迹点数上限
+
+        // 5 项可视化图层开关
+        corotating: false,
+        showRoche: true,
+        showLagrange: true,
+        showVectors: true,
+        showGrid: true,
+
+        isPlaying: true,
+        t: 0.0,
+        lastFrameTime: null,
+
+        // 一般三体动力学数据
+        bodies: [],           // [{ m, x, y, vx, vy, ax, ay, color, name, trail: [{t, x, y}] }]
+        E0: 0.0,
+        Lz0: 0.0,
+
+        // CR3BP 限制性三体数据
+        lagrangePoints: null, // { L1, L2, L3, L4, L5 }
+        rocheContours: [],    // 缓存的等势面折线 [{ level, type, segments: [[x1,y1,x2,y2], ...] }]
+        probes: [],           // [{ id, name, color, x, y, vx, vy, ax, ay, Cj0, Cj, rL4, r1, r2, trail: [{t, x, y}], isUser }]
+
+        // 同步图表时间序列历史缓冲区
+        telemetryHistory: [], // 最多保留 320 个采样点
+        telemetryAccum: 0.0
+      };
+
+      // 主视口相机与指针交互状态
+      const camera = {
+        centerX: 0.0,
+        centerY: 0.0,
+        zoom: 1.0,
+        baseScale: 165.0
+      };
+
+      const pointer = {
+        isDown: false,
+        hasMoved: false,
+        startX: 0,
+        startY: 0,
+        lastX: 0,
+        lastY: 0,
+        hoverWorldX: null,
+        hoverWorldY: null,
+        hoveredLP: null
+      };
+
+      // ==========================================================================
+      // 2. 拉格朗日平动点 (L1–L5) 精确求解器 & 洛希等势面 Marching Squares
+      // ==========================================================================
+
+      /**
+       * 计算共转系有效势 Ω(x, y) 及其一阶偏导数 (Ω_x, Ω_y)
+       */
+      function evalRochePotential(x, y, mu) {
+        const x1 = x + mu;
+        const x2 = x - 1.0 + mu;
+        const r1Sq = x1 * x1 + y * y + 1e-12;
+        const r2Sq = x2 * x2 + y * y + 1e-12;
+        const r1 = Math.sqrt(r1Sq);
+        const r2 = Math.sqrt(r2Sq);
+        const r1Cub = r1Sq * r1;
+        const r2Cub = r2Sq * r2;
+
+        const omega = 0.5 * (x * x + y * y) + (1.0 - mu) / r1 + mu / r2;
+        const dOdx = x - (1.0 - mu) * x1 / r1Cub - mu * x2 / r2Cub;
+        const dOdy = y - (1.0 - mu) * y / r1Cub - mu * y / r2Cub;
+        return { omega, dOdx, dOdy, r1, r2 };
+      }
+
+      /**
+       * 采用带区间保护的牛顿-拉夫森法精确求解共线点 L1, L2, L3 (精度 1e-14)
+       */
+      function solveLagrangePoints(mu) {
+        const xM1 = -mu;
+        const xM2 = 1.0 - mu;
+
+        // 求解 L1 ∈ (xM1, xM2)
+        let lo1 = xM1 + 1e-6, hi1 = xM2 - 1e-6;
+        let x1 = xM2 - Math.cbrt(mu / 3.0);
+        if (x1 <= lo1 || x1 >= hi1) x1 = 0.5 * (lo1 + hi1);
+        for (let i = 0; i < 60; i++) {
+          const d1 = x1 - xM1; // > 0
+          const d2 = xM2 - x1; // > 0
+          const f = x1 - (1.0 - mu) / (d1 * d1) + mu / (d2 * d2);
+          if (Math.abs(f) < 1e-14) break;
+          if (f < 0) lo1 = x1; else hi1 = x1;
+          const df = 1.0 + 2.0 * (1.0 - mu) / (d1 * d1 * d1) + 2.0 * mu / (d2 * d2 * d2);
+          let nx = x1 - f / df;
+          if (nx <= lo1 || nx >= hi1) nx = 0.5 * (lo1 + hi1);
+          x1 = nx;
+        }
+
+        // 求解 L2 ∈ (xM2, +∞)
+        let lo2 = xM2 + 1e-6, hi2 = xM2 + 2.5;
+        let x2 = xM2 + Math.cbrt(mu / 3.0);
+        if (x2 <= lo2 || x2 >= hi2) x2 = 0.5 * (lo2 + hi2);
+        for (let i = 0; i < 60; i++) {
+          const d1 = x2 - xM1; // > 0
+          const d2 = x2 - xM2; // > 0
+          const f = x2 - (1.0 - mu) / (d1 * d1) - mu / (d2 * d2);
+          if (Math.abs(f) < 1e-14) break;
+          if (f < 0) lo2 = x2; else hi2 = x2;
+          const df = 1.0 + 2.0 * (1.0 - mu) / (d1 * d1 * d1) + 2.0 * mu / (d2 * d2 * d2);
+          let nx = x2 - f / df;
+          if (nx <= lo2 || nx >= hi2) nx = 0.5 * (lo2 + hi2);
+          x2 = nx;
+        }
+
+        // 求解 L3 ∈ (-∞, xM1)
+        let lo3 = -2.5, hi3 = xM1 - 1e-6;
+        let x3 = -1.0 - (5.0 / 12.0) * mu;
+        if (x3 <= lo3 || x3 >= hi3) x3 = 0.5 * (lo3 + hi3);
+        for (let i = 0; i < 60; i++) {
+          const d1 = xM1 - x3; // > 0
+          const d2 = xM2 - x3; // > 0
+          const f = x3 + (1.0 - mu) / (d1 * d1) + mu / (d2 * d2);
+          if (Math.abs(f) < 1e-14) break;
+          if (f < 0) lo3 = x3; else hi3 = x3;
+          const df = 1.0 + 2.0 * (1.0 - mu) / (d1 * d1 * d1) + 2.0 * mu / (d2 * d2 * d2);
+          let nx = x3 - f / df;
+          if (nx <= lo3 || nx >= hi3) nx = 0.5 * (lo3 + hi3);
+          x3 = nx;
+        }
+
+        const x45 = 0.5 - mu;
+        const y45 = Math.sqrt(3.0) * 0.5;
+
+        const makeLP = (label, x, y, desc) => {
+          const om = evalRochePotential(x, y, mu).omega;
+          return { label, x, y, omega: om, Cj: 2.0 * om, desc };
+        };
+
+        return {
+          L1: makeLP('L1', x1, 0.0, '内拉格朗日鞍点 (不稳定)'),
+          L2: makeLP('L2', x2, 0.0, '外拉格朗日鞍点 (不稳定)'),
+          L3: makeLP('L3', x3, 0.0, '对侧共线鞍点 (不稳定)'),
+          L4: makeLP('L4', x45, y45, mu < MU_CRIT ? '超前特洛伊点 (线性稳定)' : '超前三角点 (μ>μ_crit 失稳)'),
+          L5: makeLP('L5', x45, -y45, mu < MU_CRIT ? '滞后特洛伊点 (线性稳定)' : '滞后三角点 (μ>μ_crit 失稳)')
+        };
+      }
+
+      /**
+       * 利用 Marching Squares 生成并缓存当前 μ 下的洛希有效等势面轮廓线
+       */
+      function rebuildRocheContours(mu, lp) {
+        const N = 190;
+        const minC = -2.15;
+        const maxC = 2.15;
+        const step = (maxC - minC) / N;
+
+        const grid = new Float64Array((N + 1) * (N + 1));
+        for (let j = 0; j <= N; j++) {
+          const y = minC + j * step;
+          for (let i = 0; i <= N; i++) {
+            const x = minC + i * step;
+            const om = evalRochePotential(x, y, mu).omega;
+            // 截断主星奇点附近的无穷大，防止等值线在奇点处混乱
+            grid[j * (N + 1) + i] = Math.min(om, 4.5);
+          }
+        }
+
+        const omL1 = lp.L1.omega;
+        const omL2 = lp.L2.omega;
+        const omL3 = lp.L3.omega;
+        const omL4 = lp.L4.omega;
+
+        // 选取最具物理辨识度的等势面层级：L1“8字洛希瓣”、L2外颈、L3马蹄边界、L4周边环
+        const levels = [
+          { val: omL4 + 0.004, type: 'trojan' },
+          { val: omL4 + 0.025, type: 'trojan' },
+          { val: omL3,         type: 'horseshoe' },
+          { val: omL2,         type: 'l2' },
+          { val: omL1,         type: 'l1' },
+          { val: omL1 + 0.14,  type: 'inner' },
+          { val: omL1 + 0.38,  type: 'inner' },
+          { val: omL1 + 0.85,  type: 'inner' }
+        ];
+
+        const contours = [];
+        for (const lv of levels) {
+          const segs = [];
+          const C = lv.val;
+          for (let j = 0; j < N; j++) {
+            const y0 = minC + j * step;
+            const y1 = y0 + step;
+            const row0 = j * (N + 1);
+            const row1 = (j + 1) * (N + 1);
+
+            for (let i = 0; i < N; i++) {
+              const v00 = grid[row0 + i];
+              const v10 = grid[row0 + i + 1];
+              const v11 = grid[row1 + i + 1];
+              const v01 = grid[row1 + i];
+
+              let mask = 0;
+              if (v00 >= C) mask |= 1;
+              if (v10 >= C) mask |= 2;
+              if (v11 >= C) mask |= 4;
+              if (v01 >= C) mask |= 8;
+              if (mask === 0 || mask === 15) continue;
+
+              const x0 = minC + i * step;
+              const x1 = x0 + step;
+
+              const interp = (va, vb, pa, pb) => {
+                const denom = vb - va;
+                if (Math.abs(denom) < 1e-12) return 0.5 * (pa + pb);
+                return pa + ((C - va) / denom) * (pb - pa);
+              };
+
+              // 边编号: 0=底(v00-v10), 1=右(v10-v11), 2=顶(v01-v11), 3=左(v00-v01)
+              const edgePt = (e) => {
+                if (e === 0) return [interp(v00, v10, x0, x1), y0];
+                if (e === 1) return [x1, interp(v10, v11, y0, y1)];
+                if (e === 2) return [interp(v01, v11, x0, x1), y1];
+                return [x0, interp(v00, v01, y0, y1)];
+              };
+
+              const addPair = (eA, eB) => {
+                const pA = edgePt(eA);
+                const pB = edgePt(eB);
+                segs.push([pA[0], pA[1], pB[0], pB[1]]);
+              };
+
+              switch (mask) {
+                case 1: case 14: addPair(3, 0); break;
+                case 2: case 13: addPair(0, 1); break;
+                case 3: case 12: addPair(3, 1); break;
+                case 4: case 11: addPair(1, 2); break;
+                case 5: addPair(3, 0); addPair(1, 2); break;
+                case 6: case 9:  addPair(0, 2); break;
+                case 7: case 8:  addPair(3, 2); break;
+                case 10: addPair(0, 1); addPair(3, 2); break;
+              }
+            }
+          }
+          contours.push({ level: C, type: lv.type, segments: segs });
+        }
+        return contours;
+      }
+
+      // ==========================================================================
+      // 3. 高精度物理步进器 (Yoshida 4阶辛积分 & CR3BP RK4)
+      // ==========================================================================
+
+      /**
+       * 计算一般三体引力加速度与总机械能 E、总角动量 L_z
+       */
+      function computeGeneralAccelerations(bodies, eps) {
+        const epsSq = eps * eps;
+        const n = bodies.length;
+        for (let i = 0; i < n; i++) {
+          bodies[i].ax = 0.0;
+          bodies[i].ay = 0.0;
+        }
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const dx = bodies[j].x - bodies[i].x;
+            const dy = bodies[j].y - bodies[i].y;
+            const distSq = dx * dx + dy * dy + epsSq;
+            const invDist3 = 1.0 / (distSq * Math.sqrt(distSq));
+            const fx = dx * invDist3;
+            const fy = dy * invDist3;
+
+            bodies[i].ax += bodies[j].m * fx;
+            bodies[i].ay += bodies[j].m * fy;
+            bodies[j].ax -= bodies[i].m * fx;
+            bodies[j].ay -= bodies[i].m * fy;
+          }
+        }
+      }
+
+      function computeGeneralDiagnostics(bodies, eps) {
+        const epsSq = eps * eps;
+        let K = 0.0;
+        let U = 0.0;
+        let Lz = 0.0;
+        const n = bodies.length;
+        for (let i = 0; i < n; i++) {
+          const b = bodies[i];
+          K += 0.5 * b.m * (b.vx * b.vx + b.vy * b.vy);
+          Lz += b.m * (b.x * b.vy - b.y * b.vx);
+          for (let j = i + 1; j < n; j++) {
+            const dx = bodies[j].x - b.x;
+            const dy = bodies[j].y - b.y;
+            const r = Math.sqrt(dx * dx + dy * dy + epsSq);
+            U -= (b.m * bodies[j].m) / r;
+          }
+        }
+        const r12 = Math.hypot(bodies[1].x - bodies[0].x, bodies[1].y - bodies[0].y);
+        const r23 = Math.hypot(bodies[2].x - bodies[1].x, bodies[2].y - bodies[1].y);
+        const r13 = Math.hypot(bodies[2].x - bodies[0].x, bodies[2].y - bodies[0].y);
+        return { K, U, E: K + U, Lz, r12, r23, r13 };
+      }
+
+      /**
+       * Yoshida 4阶辛积分单步推进 (固定微步长 dt)
+       */
+      function stepGeneralYoshida4(bodies, dt, eps) {
+        const n = bodies.length;
+        for (let s = 0; s < 4; s++) {
+          const c = Y_C[s] * dt;
+          for (let i = 0; i < n; i++) {
+            bodies[i].x += c * bodies[i].vx;
+            bodies[i].y += c * bodies[i].vy;
+          }
+          if (s < 3) {
+            computeGeneralAccelerations(bodies, eps);
+            const d = Y_D[s] * dt;
+            for (let i = 0; i < n; i++) {
+              bodies[i].vx += d * bodies[i].ax;
+              bodies[i].vy += d * bodies[i].ay;
+            }
+          }
+        }
+        computeGeneralAccelerations(bodies, eps);
+      }
+
+      /**
+       * CR3BP 探测粒子共转系加速度 (包含科里奥利力 2v_y, -2v_x 与有效势梯度)
+       */
+      function evalCR3BPAccel(x, y, vx, vy, mu) {
+        const { dOdx, dOdy } = evalRochePotential(x, y, mu);
+        return {
+          ax: 2.0 * vy + dOdx,
+          ay: -2.0 * vx + dOdy
+        };
+      }
+
+      /**
+       * CR3BP 探测粒子 4 阶龙格-库塔单步推进 (固定微步长 dt)
+       */
+      function stepCR3BPProbeRK4(p, dt, mu) {
+        const a1 = evalCR3BPAccel(p.x, p.y, p.vx, p.vy, mu);
+        const k1x = p.vx, k1y = p.vy, k1vx = a1.ax, k1vy = a1.ay;
+
+        const a2 = evalCR3BPAccel(p.x + 0.5 * dt * k1x, p.y + 0.5 * dt * k1y, p.vx + 0.5 * dt * k1vx, p.vy + 0.5 * dt * k1vy, mu);
+        const k2x = p.vx + 0.5 * dt * k1vx, k2y = p.vy + 0.5 * dt * k1vy, k2vx = a2.ax, k2vy = a2.ay;
+
+        const a3 = evalCR3BPAccel(p.x + 0.5 * dt * k2x, p.y + 0.5 * dt * k2y, p.vx + 0.5 * dt * k2vx, p.vy + 0.5 * dt * k2vy, mu);
+        const k3x = p.vx + 0.5 * dt * k2vx, k3y = p.vy + 0.5 * dt * k2vy, k3vx = a3.ax, k3vy = a3.ay;
+
+        const a4 = evalCR3BPAccel(p.x + dt * k3x, p.y + dt * k3y, p.vx + dt * k3vx, p.vy + dt * k3vy, mu);
+        const k4x = p.vx + dt * k3vx, k4y = p.vy + dt * k3vy, k4vx = a4.ax, k4vy = a4.ay;
+
+        p.x += (dt / 6.0) * (k1x + 2.0 * k2x + 2.0 * k3x + k4x);
+        p.y += (dt / 6.0) * (k1y + 2.0 * k2y + 2.0 * k3y + k4y);
+        p.vx += (dt / 6.0) * (k1vx + 2.0 * k2vx + 2.0 * k3vx + k4vx);
+        p.vy += (dt / 6.0) * (k1vy + 2.0 * k2vy + 2.0 * k3vy + k4vy);
+      }
+
+      function updateProbeDiagnostics(p, mu, lp) {
+        const pot = evalRochePotential(p.x, p.y, mu);
+        const vSq = p.vx * p.vx + p.vy * p.vy;
+        p.Cj = 2.0 * pot.omega - vSq;
+        p.r1 = pot.r1;
+        p.r2 = pot.r2;
+        p.rL4 = Math.hypot(p.x - lp.L4.x, p.y - lp.L4.y);
+        const acc = evalCR3BPAccel(p.x, p.y, p.vx, p.vy, mu);
+        p.ax = acc.ax;
+        p.ay = acc.ay;
+      }
+
+      // ==========================================================================
+      // 4. 5 个经典物理预设初始化工厂
+      // ==========================================================================
+      function createProbeObject(id, name, color, x, y, vx, vy, isUser = false) {
+        const p = {
+          id, name, color,
+          x, y, vx, vy,
+          ax: 0, ay: 0,
+          Cj0: 0, Cj: 0, rL4: 0, r1: 0, r2: 0,
+          trail: [{ t: state.t, x, y }],
+          isUser
+        };
+        updateProbeDiagnostics(p, state.mu, state.lagrangePoints);
+        p.Cj0 = p.Cj;
+        return p;
+      }
+
+      function initFigure8Bodies(dvPercent) {
+        // Chenciner & Montgomery (2000) 精确初始条件
+        const r1 = { x: -0.97000436, y: 0.24308753 };
+        const r2 = { x: 0.97000436, y: -0.24308753 };
+        const r3 = { x: 0.0, y: 0.0 };
+
+        const scaleV = 1.0 + dvPercent / 100.0;
+        const v3 = { x: -0.93240737 * scaleV, y: -0.86473146 };
+        const v1 = { x: -0.5 * v3.x, y: -0.5 * v3.y };
+        const v2 = { x: -0.5 * v3.x, y: -0.5 * v3.y };
+
+        const raw = [
+          { m: 1.0, x: r1.x, y: r1.y, vx: v1.x, vy: v1.y, color: BODY_COLORS[0], name: '天体 1' },
+          { m: 1.0, x: r2.x, y: r2.y, vx: v2.x, vy: v2.y, color: BODY_COLORS[1], name: '天体 2' },
+          { m: 1.0, x: r3.x, y: r3.y, vx: v3.x, vy: v3.y, color: BODY_COLORS[2], name: '天体 3' }
+        ];
+
+        // 消除质心平动漂移，确保在质心静止参考系中观察微扰散射
+        let totM = 0, cmX = 0, cmY = 0, cmVx = 0, cmVy = 0;
+        for (const b of raw) {
+          totM += b.m;
+          cmX += b.m * b.x;
+          cmY += b.m * b.y;
+          cmVx += b.m * b.vx;
+          cmVy += b.m * b.vy;
+        }
+        cmX /= totM; cmY /= totM; cmVx /= totM; cmVy /= totM;
+
+        state.bodies = raw.map((b) => ({
+          m: b.m,
+          x: b.x - cmX,
+          y: b.y - cmY,
+          vx: b.vx - cmVx,
+          vy: b.vy - cmVy,
+          ax: 0, ay: 0,
+          color: b.color,
+          name: b.name,
+          trail: [{ t: 0, x: b.x - cmX, y: b.y - cmY }]
+        }));
+
+        computeGeneralAccelerations(state.bodies, 0.0);
+        const diag = computeGeneralDiagnostics(state.bodies, 0.0);
+        state.E0 = diag.E;
+        state.Lz0 = diag.Lz;
+      }
+
+      function initChaoticSlingshotBodies() {
+        const raw = [
+          { m: 1.4, x: -0.82, y: -0.26, vx: 0.14, vy: -0.32, color: BODY_COLORS[0], name: '主星 m₁=1.4' },
+          { m: 1.0, x: 0.94,  y: -0.14, vx: -0.06, vy: 0.36, color: BODY_COLORS[1], name: '伴星 m₂=1.0' },
+          { m: 0.7, x: 0.08,  y: 0.92,  vx: -0.24, vy: -0.08, color: BODY_COLORS[2], name: '轻星 m₃=0.7' }
+        ];
+
+        let totM = 0, cmX = 0, cmY = 0, cmVx = 0, cmVy = 0;
+        for (const b of raw) {
+          totM += b.m;
+          cmX += b.m * b.x;
+          cmY += b.m * b.y;
+          cmVx += b.m * b.vx;
+          cmVy += b.m * b.vy;
+        }
+        cmX /= totM; cmY /= totM; cmVx /= totM; cmVy /= totM;
+
+        state.bodies = raw.map((b) => ({
+          m: b.m,
+          x: b.x - cmX,
+          y: b.y - cmY,
+          vx: b.vx - cmVx,
+          vy: b.vy - cmVy,
+          ax: 0, ay: 0,
+          color: b.color,
+          name: b.name,
+          trail: [{ t: 0, x: b.x - cmX, y: b.y - cmY }]
+        }));
+
+        computeGeneralAccelerations(state.bodies, state.softening);
+        const diag = computeGeneralDiagnostics(state.bodies, state.softening);
+        state.E0 = diag.E;
+        state.Lz0 = diag.Lz;
+      }
+
+      function initCR3BPProbes(presetKey) {
+        const lp = state.lagrangePoints;
+        state.probes = [];
+
+        if (presetKey === 'lagrangeL45') {
+          // 在 L4 与 L5 附近投放 4 颗特洛伊小行星/探测器，展示肾形短周期与蝌蚪形长周期天平动
+          state.probes.push(
+            createProbeObject('p1', 'L4 特洛伊星 A', '#10b981', lp.L4.x + 0.035, lp.L4.y + 0.025, -0.02, 0.015),
+            createProbeObject('p2', 'L4 蝌蚪轨探测器', '#38bdf8', lp.L4.x + 0.085, lp.L4.y + 0.055, -0.045, 0.035),
+            createProbeObject('p3', 'L5 特洛伊星 B', '#a78bfa', lp.L5.x - 0.04, lp.L5.y - 0.02, 0.022, -0.018),
+            createProbeObject('p4', 'L5 宽幅天平动体', '#fb7185', lp.L5.x + 0.075, lp.L5.y - 0.05, 0.038, 0.032)
+          );
+        } else {
+          // L1 / L2 鞍点失稳逃逸：在 L1 两侧与 L2 外侧放置微扰探测器，展示沿洛希瓣颈部指数分岔逃逸
+          state.probes.push(
+            createProbeObject('p1', 'L1 内侧逃逸体', '#38bdf8', lp.L1.x - 0.014, 0.008, 0.0, 0.012),
+            createProbeObject('p2', 'L1 外侧逃逸体', '#10b981', lp.L1.x + 0.014, -0.008, 0.0, -0.012),
+            createProbeObject('p3', 'L2 鞍点逃逸体', '#fb7185', lp.L2.x + 0.015, 0.009, 0.0, -0.014),
+            createProbeObject('p4', 'L4 稳定对照体', '#a78bfa', lp.L4.x + 0.03, lp.L4.y + 0.02, -0.015, 0.01)
+          );
+        }
+      }
+
+      function applyPreset(presetKey, keepCamera = false) {
+        state.presetKey = presetKey;
+        state.t = 0.0;
+        state.telemetryHistory = [];
+        state.telemetryAccum = 0.0;
+
+        if (presetKey === 'figure8') {
+          state.engine = 'general';
+          state.dvPercent = 0.0;
+          state.softening = 0.0;
+          state.corotating = false;
+          if (!keepCamera) { camera.centerX = 0; camera.centerY = 0; camera.zoom = 1.0; }
+          initFigure8Bodies(0.0);
+        } else if (presetKey === 'figure8Perturb') {
+          state.engine = 'general';
+          state.dvPercent = 1.2;
+          state.softening = 0.0;
+          state.corotating = false;
+          if (!keepCamera) { camera.centerX = 0; camera.centerY = 0; camera.zoom = 0.85; }
+          initFigure8Bodies(1.2);
+        } else if (presetKey === 'chaoticSlingshot') {
+          state.engine = 'general';
+          state.dvPercent = 0.0;
+          state.softening = 0.02;
+          state.corotating = false;
+          if (!keepCamera) { camera.centerX = 0; camera.centerY = 0; camera.zoom = 0.78; }
+          initChaoticSlingshotBodies();
+        } else if (presetKey === 'lagrangeL45') {
+          state.engine = 'cr3bp';
+          state.mu = 0.020;
+          state.corotating = true;
+          if (!keepCamera) { camera.centerX = 0.05; camera.centerY = 0.0; camera.zoom = 1.05; }
+          state.lagrangePoints = solveLagrangePoints(state.mu);
+          state.rocheContours = rebuildRocheContours(state.mu, state.lagrangePoints);
+          initCR3BPProbes('lagrangeL45');
+        } else if (presetKey === 'lagrangeL12') {
+          state.engine = 'cr3bp';
+          state.mu = 0.025;
+          state.corotating = true;
+          if (!keepCamera) { camera.centerX = 0.15; camera.centerY = 0.0; camera.zoom = 1.05; }
+          state.lagrangePoints = solveLagrangePoints(state.mu);
+          state.rocheContours = rebuildRocheContours(state.mu, state.lagrangePoints);
+          initCR3BPProbes('lagrangeL12');
+        }
+
+        recordTelemetrySample(true);
+        syncControlsWithState();
+        renderAll();
+      }
+
+      // ==========================================================================
+      // 5. 同步遥测历史采样
+      // ==========================================================================
+      function recordTelemetrySample(force = false) {
+        if (!force && state.telemetryAccum < 0.03) return;
+        state.telemetryAccum = 0.0;
+
+        if (state.engine === 'general') {
+          const d = computeGeneralDiagnostics(state.bodies, state.softening);
+          state.telemetryHistory.push({
+            t: state.t,
+            E: d.E,
+            K: d.K,
+            U: d.U,
+            Lz: d.Lz,
+            r12: d.r12,
+            r23: d.r23,
+            r13: d.r13
+          });
+        } else {
+          const p0 = state.probes[0];
+          const p1 = state.probes[1] || p0;
+          state.telemetryHistory.push({
+            t: state.t,
+            Cj0: p0 ? p0.Cj : 0,
+            Cj1: p1 ? p1.Cj : 0,
+            rL4: p0 ? p0.rL4 : 0,
+            r1: p0 ? p0.r1 : 0,
+            r2: p0 ? p0.r2 : 0,
+            r1_b: p1 ? p1.r1 : 0
+          });
+        }
+
+        if (state.telemetryHistory.length > 340) {
+          state.telemetryHistory.shift();
+        }
+      }
+
+      // ==========================================================================
+      // 6. DOM 节点绑定与控制同步
+      // ==========================================================================
+      const mainCanvas = document.getElementById('mainViewportCanvas');
+      const chart1Canvas = document.getElementById('chart1Canvas');
+      const chart2Canvas = document.getElementById('chart2Canvas');
+
+      const presetBtns = document.querySelectorAll('.preset-btn');
+      const stabilityBanner = document.getElementById('stabilityBanner');
+      const stabilityText = document.getElementById('stabilityText');
+      const stabilityValue = document.getElementById('stabilityValue');
+
+      const muSliderCard = document.getElementById('muSliderCard');
+      const dvSliderCard = document.getElementById('dvSliderCard');
+      const muSlider = document.getElementById('muSlider');
+      const dvSlider = document.getElementById('dvSlider');
+      const speedSlider = document.getElementById('speedSlider');
+      const trailSlider = document.getElementById('trailSlider');
+
+      const muVal = document.getElementById('muVal');
+      const dvVal = document.getElementById('dvVal');
+      const speedVal = document.getElementById('speedVal');
+      const trailVal = document.getElementById('trailVal');
+      const clockBadge = document.getElementById('clockBadge');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playText = document.getElementById('playText');
+      const stepBtn = document.getElementById('stepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const toggleCorotating = document.getElementById('toggleCorotating');
+      const toggleRoche = document.getElementById('toggleRoche');
+      const toggleLagrange = document.getElementById('toggleLagrange');
+      const toggleVectors = document.getElementById('toggleVectors');
+      const toggleGrid = document.getElementById('toggleGrid');
+
+      const clearProbesBtn = document.getElementById('clearProbesBtn');
+      const resetCameraBtn = document.getElementById('resetCameraBtn');
+
+      const integratorTag = document.getElementById('integratorTag');
+      const m1Label = document.getElementById('m1Label');
+      const m1Val = document.getElementById('m1Val');
+      const m1Sub = document.getElementById('m1Sub');
+      const m2Label = document.getElementById('m2Label');
+      const m2Val = document.getElementById('m2Val');
+      const m2Sub = document.getElementById('m2Sub');
+      const m3Label = document.getElementById('m3Label');
+      const m3Val = document.getElementById('m3Val');
+      const m3Sub = document.getElementById('m3Sub');
+      const m4Label = document.getElementById('m4Label');
+      const m4Val = document.getElementById('m4Val');
+      const m4Sub = document.getElementById('m4Sub');
+
+      const viewportTitle = document.getElementById('viewportTitle');
+      const viewportLegend = document.getElementById('viewportLegend');
+      const viewportHint = document.getElementById('viewportHint');
+
+      const chart1Title = document.getElementById('chart1Title');
+      const chart1Badge = document.getElementById('chart1Badge');
+      const chart1Desc = document.getElementById('chart1Desc');
+      const chart1Note = document.getElementById('chart1Note');
+      const chart2Title = document.getElementById('chart2Title');
+      const chart2Badge = document.getElementById('chart2Badge');
+      const chart2Desc = document.getElementById('chart2Desc');
+      const chart2Note = document.getElementById('chart2Note');
+
+      function syncControlsWithState() {
+        const isCR3BP = (state.engine === 'cr3bp');
+        const isFig8 = (state.presetKey === 'figure8' || state.presetKey === 'figure8Perturb');
+
+        muSliderCard.classList.toggle('disabled', !isCR3BP);
+        dvSliderCard.classList.toggle('disabled', !isFig8);
+
+        muSlider.value = state.mu;
+        dvSlider.value = state.dvPercent;
+        speedSlider.value = state.speed;
+        trailSlider.value = state.trailLength;
+
+        muVal.textContent = state.mu.toFixed(3);
+        dvVal.textContent = `${state.dvPercent.toFixed(1)}%`;
+        speedVal.textContent = `${state.speed.toFixed(1)}x`;
+        trailVal.textContent = `${state.trailLength}`;
+
+        toggleCorotating.checked = state.corotating;
+        toggleRoche.checked = state.showRoche;
+        toggleLagrange.checked = state.showLagrange;
+        toggleVectors.checked = state.showVectors;
+        toggleGrid.checked = state.showGrid;
+
+        if (isCR3BP) {
+          const isStable = state.mu < MU_CRIT;
+          stabilityBanner.className = isStable ? 'stability-banner' : 'stability-banner unstable';
+          stabilityText.textContent = isStable
+            ? `μ = ${state.mu.toFixed(3)} < 0.03852 (L4/L5 线性稳定)`
+            : `μ = ${state.mu.toFixed(3)} > 0.03852 (L4/L5 线性失稳)`;
+          stabilityValue.textContent = `M₁=${(1 - state.mu).toFixed(3)}, M₂=${state.mu.toFixed(3)}`;
+
+          integratorTag.textContent = 'CR3BP RK4';
+          viewportTitle.textContent = state.corotating
+            ? '限制性三体共转参考系 · 洛希等势面与 L1–L5 平动点视口'
+            : '限制性三体惯性参考系 · 双星绕质心公转视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>主星 M₁</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>伴星 M₂</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#10b981;"></i>特洛伊/探测器</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>鞍点 L1–L3</span>
+          `;
+          viewportHint.textContent = '交互：点击画布任意位置投放新探测器（共转系零初速）· 悬停 L1–L5 查看精确坐标与势能';
+
+          chart1Title.textContent = '雅可比常数 C_J(t) 守恒与 L4 距离演化';
+          chart1Badge.textContent = 'C_J = 2Ω - v²';
+          chart1Desc.textContent = '青线为首颗探测器雅可比积分 C_J(t)（严格水平守恒），金线为距 L4 距离';
+
+          chart2Title.textContent = '探测器距双星距离演化 r₁(t), r₂(t)';
+          chart2Badge.textContent = '天平动振荡';
+          chart2Desc.textContent = '稳定囚禁下呈准周期天平动呼吸波；鞍点失稳时单调发散逃逸';
+        } else {
+          stabilityBanner.className = 'stability-banner neutral';
+          stabilityText.textContent = state.presetKey === 'figure8'
+            ? '零角动量“8”字周期编舞：三体沿同一闭合曲线追逐'
+            : (state.presetKey === 'figure8Perturb'
+              ? `微扰 δv = ${state.dvPercent.toFixed(1)}%：对称性破缺引发蝴蝶效应`
+              : '一般三体问题：非对称三星密近交会与引力弹弓');
+          stabilityValue.textContent = 'G = 1 (无量纲)';
+
+          integratorTag.textContent = 'Yoshida 4th';
+          viewportTitle.textContent = state.corotating
+            ? '一般三体共转视口（锁定 m₁–m₂ 连线方位角）'
+            : '一般三体惯性质心系轨道演化主视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>天体 1</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fbbf24;"></i>天体 2</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>天体 3</span>
+          `;
+          viewportHint.textContent = '交互：滚轮缩放视野 · 拖拽平移画布 · 调节微扰 δv 观察“8”字周期解如何崩塌';
+
+          chart1Title.textContent = '系统能量演化 E(t) = K(t) + U(t)';
+          chart1Badge.textContent = '辛积分零漂移';
+          chart1Desc.textContent = '绿线为总机械能 E(t)（严格守恒），紫线为动能 K(t)，红线为势能 U(t)';
+
+          chart2Title.textContent = '三体两两间距演化 r₁₂(t), r₂₃(t), r₁₃(t)';
+          chart2Badge.textContent = state.presetKey === 'figure8' ? '周期编织波' : '非线性间距';
+          chart2Desc.textContent = '“8”字解中三间距呈现整齐的三相交替周期波；混沌散射时急剧发散';
+        }
+
+        const hasUserProbes = isCR3BP && state.probes.some((p) => p.isUser);
+        clearProbesBtn.style.display = hasUserProbes ? 'inline-block' : 'none';
+      }
+
+      // ==========================================================================
+      // 7. Canvas 高分屏自适应与坐标变换工具
+      // ==========================================================================
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function getScalePx(w, h) {
+        const ref = Math.min(w, h);
+        return (ref / 3.45) * camera.zoom;
+      }
+
+      function worldToScreen(wx, wy, w, h) {
+        const sc = getScalePx(w, h);
+        return {
+          sx: w * 0.5 + (wx - camera.centerX) * sc,
+          sy: h * 0.5 - (wy - camera.centerY) * sc
+        };
+      }
+
+      function screenToWorld(sx, sy, w, h) {
+        const sc = getScalePx(w, h);
+        return {
+          wx: camera.centerX + (sx - w * 0.5) / sc,
+          wy: camera.centerY - (sy - h * 0.5) / sc
+        };
+      }
+
+      function rotateVec(x, y, ang) {
+        const c = Math.cos(ang);
+        const s = Math.sin(ang);
+        return { x: x * c - y * s, y: x * s + y * c };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawArrow2D(ctx, x1, y1, x2, y2, color, lw = 2.0) {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 3) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(9.5, Math.max(5.5, len * 0.25));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - head * 0.65 * Math.cos(ang), y2 - head * 0.65 * Math.sin(ang));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawGlowingStar(ctx, sx, sy, radius, color, label) {
+        ctx.save();
+        // 外层星晕
+        const halo = ctx.createRadialGradient(sx, sy, radius * 0.2, sx, sy, radius * 3.2);
+        halo.addColorStop(0, color);
+        halo.addColorStop(0.35, color + '55');
+        halo.addColorStop(1, 'rgba(7, 11, 20, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius * 3.2, 0, TWO_PI);
+        ctx.fill();
+
+        // 星体核心高光球
+        const core = ctx.createRadialGradient(sx - radius * 0.3, sy - radius * 0.3, radius * 0.1, sx, sy, radius);
+        core.addColorStop(0, '#ffffff');
+        core.addColorStop(0.45, color);
+        core.addColorStop(1, '#090e1c');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        if (label) {
+          ctx.font = '700 10.5px ui-monospace, monospace';
+          ctx.fillStyle = color;
+          ctx.textAlign = 'left';
+          ctx.fillText(label, sx + radius + 6, sy + 4);
+        }
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 8. 中央主物理视口渲染
+      // ==========================================================================
+      function renderMainViewport() {
+        const { ctx, w, h } = setupHiDPICanvas(mainCanvas);
+
+        // 1. 深空背景
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.75);
+        bg.addColorStop(0, '#0b1222');
+        bg.addColorStop(1, '#060a14');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. 质心与参考坐标网格
+        if (state.showGrid) {
+          renderReferenceGrid(ctx, w, h);
+        }
+
+        if (state.engine === 'general') {
+          renderGeneralThreeBodyScene(ctx, w, h);
+        } else {
+          renderCR3BPScene(ctx, w, h);
+        }
+      }
+
+      function renderReferenceGrid(ctx, w, h) {
+        const sc = getScalePx(w, h);
+        const stepWorld = sc > 240 ? 0.25 : (sc > 95 ? 0.5 : 1.0);
+        const topLeft = screenToWorld(0, 0, w, h);
+        const botRight = screenToWorld(w, h, w, h);
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.07)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9.5px ui-monospace, monospace';
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+
+        const startX = Math.floor(topLeft.wx / stepWorld) * stepWorld;
+        for (let gx = startX; gx <= botRight.wx; gx += stepWorld) {
+          const sx = worldToScreen(gx, 0, w, h).sx;
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+        }
+
+        const startY = Math.floor(botRight.wy / stepWorld) * stepWorld;
+        for (let gy = startY; gy <= topLeft.wy; gy += stepWorld) {
+          const sy = worldToScreen(0, gy, w, h).sy;
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
+        }
+
+        // 主坐标轴与质心十字准星 (0, 0)
+        const origin = worldToScreen(0, 0, w, h);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+        ctx.beginPath();
+        ctx.moveTo(origin.sx, 0);
+        ctx.lineTo(origin.sx, h);
+        ctx.moveTo(0, origin.sy);
+        ctx.lineTo(w, origin.sy);
+        ctx.stroke();
+
+        // 质心符号
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(origin.sx, origin.sy, 5, 0, TWO_PI);
+        ctx.stroke();
+        ctx.fillText('CM(0,0)', origin.sx + 8, origin.sy - 6);
+        ctx.restore();
+      }
+
+      // 场景 A：一般三体引力系统 ("8"字形周期解 / 微扰崩塌 / 引力弹弓)
+      function renderGeneralThreeBodyScene(ctx, w, h) {
+        const bodies = state.bodies;
+        const rotAngle = state.corotating
+          ? -Math.atan2(bodies[1].y - bodies[0].y, bodies[1].x - bodies[0].x)
+          : 0.0;
+
+        // 1. 如果是零微扰"8"字周期解且非共转，先绘出底层幽灵参考轨
+        if (state.presetKey === 'figure8' && !state.corotating) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          const b0 = bodies[0];
+          b0.trail.forEach((pt, idx) => {
+            const p = worldToScreen(pt.x, pt.y, w, h);
+            if (idx === 0) ctx.moveTo(p.sx, p.sy);
+            else ctx.lineTo(p.sx, p.sy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. 绘制三体渐变发光尾迹
+        bodies.forEach((b) => {
+          const tr = b.trail;
+          if (tr.length > 1) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (let i = 1; i < tr.length; i++) {
+              const alpha = (i / tr.length) * 0.72;
+              const p0 = rotateVec(tr[i - 1].x, tr[i - 1].y, rotAngle);
+              const p1 = rotateVec(tr[i].x, tr[i].y, rotAngle);
+              const s0 = worldToScreen(p0.x, p0.y, w, h);
+              const s1 = worldToScreen(p1.x, p1.y, w, h);
+
+              ctx.strokeStyle = b.color;
+              ctx.globalAlpha = alpha;
+              ctx.lineWidth = 1.2 + (i / tr.length) * 2.2;
+              ctx.beginPath();
+              ctx.moveTo(s0.sx, s0.sy);
+              ctx.lineTo(s1.sx, s1.sy);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        });
+
+        // 3. 绘制星体本体与万有引力合力矢量箭头
+        bodies.forEach((b) => {
+          const pos = rotateVec(b.x, b.y, rotAngle);
+          const scr = worldToScreen(pos.x, pos.y, w, h);
+
+          if (state.showVectors) {
+            const fVec = rotateVec(b.m * b.ax, b.m * b.ay, rotAngle);
+            const fMag = Math.hypot(fVec.x, fVec.y);
+            if (fMag > 1e-4) {
+              const visLen = Math.min(64, Math.sqrt(fMag) * 24);
+              const ux = fVec.x / fMag;
+              const uy = fVec.y / fMag;
+              drawArrow2D(ctx, scr.sx, scr.sy, scr.sx + ux * visLen, scr.sy - uy * visLen, '#10b981', 2.0);
+            }
+          }
+
+          const rad = 7.5 + b.m * 3.0;
+          drawGlowingStar(ctx, scr.sx, scr.sy, rad, b.color, b.name);
+        });
+
+        // 4. 左上角科研状态 HUD
+        const diag = computeGeneralDiagnostics(bodies, state.softening);
+        const relErrE = Math.abs((diag.E - state.E0) / (Math.abs(state.E0) + 1e-12));
+        renderViewportHUD(ctx, [
+          `积分时间 t = ${state.t.toFixed(3)}   |   步进: Yoshida 4阶辛积分 (dt=0.0005)`,
+          `能量相对漂移 |ΔE/E₀| = ${relErrE.toExponential(2)}   |   角动量 L_z = ${diag.Lz.toFixed(5)}`,
+          state.presetKey === 'figure8'
+            ? `经典“8”字周期 T = 6.32591 · 已完成 ${(state.t / 6.32591398).toFixed(2)} 个完整周期`
+            : `两两间距: r₁₂=${diag.r12.toFixed(2)}, r₂₃=${diag.r23.toFixed(2)}, r₁₃=${diag.r13.toFixed(2)}`
+        ]);
+      }
+
+      // 场景 B：圆形限制性三体问题 (CR3BP) & L1–L5 & 洛希等势面
+      function renderCR3BPScene(ctx, w, h) {
+        const mu = state.mu;
+        const lp = state.lagrangePoints;
+        // 若关闭共转系锁定，则整个旋转坐标系以 ω = 1 绕质心逆时针旋转角度 t
+        const frameAngle = state.corotating ? 0.0 : state.t;
+
+        // 1. 渲染缓存的洛希有效等势面 (Roche Equipotential Contours)
+        if (state.showRoche && state.rocheContours.length > 0) {
+          ctx.save();
+          state.rocheContours.forEach((cObj) => {
+            if (cObj.type === 'l1') {
+              ctx.strokeStyle = 'rgba(56, 189, 248, 0.58)';
+              ctx.lineWidth = 1.75;
+              ctx.setLineDash([]);
+            } else if (cObj.type === 'l2') {
+              ctx.strokeStyle = 'rgba(251, 191, 36, 0.44)';
+              ctx.lineWidth = 1.35;
+              ctx.setLineDash([5, 4]);
+            } else if (cObj.type === 'trojan') {
+              ctx.strokeStyle = 'rgba(16, 185, 129, 0.36)';
+              ctx.lineWidth = 1.25;
+              ctx.setLineDash([3, 3]);
+            } else {
+              ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+              ctx.lineWidth = 1.0;
+              ctx.setLineDash([]);
+            }
+
+            ctx.beginPath();
+            for (const seg of cObj.segments) {
+              const p1 = rotateVec(seg[0], seg[1], frameAngle);
+              const p2 = rotateVec(seg[2], seg[3], frameAngle);
+              const s1 = worldToScreen(p1.x, p1.y, w, h);
+              const s2 = worldToScreen(p2.x, p2.y, w, h);
+              ctx.moveTo(s1.sx, s1.sy);
+              ctx.lineTo(s2.sx, s2.sy);
+            }
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 2. 绘制 M1-M2-L4 与 M1-M2-L5 等边三角形辅助虚线
+        const m1Pos = rotateVec(-mu, 0.0, frameAngle);
+        const m2Pos = rotateVec(1.0 - mu, 0.0, frameAngle);
+        const l4Pos = rotateVec(lp.L4.x, lp.L4.y, frameAngle);
+        const l5Pos = rotateVec(lp.L5.x, lp.L5.y, frameAngle);
+
+        const sM1 = worldToScreen(m1Pos.x, m1Pos.y, w, h);
+        const sM2 = worldToScreen(m2Pos.x, m2Pos.y, w, h);
+        const sL4 = worldToScreen(l4Pos.x, l4Pos.y, w, h);
+        const sL5 = worldToScreen(l5Pos.x, l5Pos.y, w, h);
+
+        if (state.showLagrange) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.22)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(sM1.sx, sM1.sy);
+          ctx.lineTo(sL4.sx, sL4.sy);
+          ctx.lineTo(sM2.sx, sM2.sy);
+          ctx.lineTo(sL5.sx, sL5.sy);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. 绘制两个主天体 M1 与 M2
+        const rM1 = Math.max(10, 16 * Math.cbrt(1.0 - mu));
+        const rM2 = Math.max(6.5, 16 * Math.cbrt(mu));
+        drawGlowingStar(ctx, sM1.sx, sM1.sy, rM1, '#38bdf8', `M₁ (${(1 - mu).toFixed(3)})`);
+        drawGlowingStar(ctx, sM2.sx, sM2.sy, rM2, '#fbbf24', `M₂ (${mu.toFixed(3)})`);
+
+        // 4. 绘制 L1–L5 拉格朗日点标记与悬停高亮
+        pointer.hoveredLP = null;
+        if (state.showLagrange) {
+          const lpList = [lp.L1, lp.L2, lp.L3, lp.L4, lp.L5];
+          lpList.forEach((item) => {
+            const pRot = rotateVec(item.x, item.y, frameAngle);
+            const scr = worldToScreen(pRot.x, pRot.y, w, h);
+            const isTri = (item.label === 'L4' || item.label === 'L5');
+            const color = isTri ? (mu < MU_CRIT ? '#10b981' : '#fb7185') : '#fb7185';
+
+            // 检测鼠标是否悬停在此拉格朗日点上
+            if (pointer.hoverWorldX !== null) {
+              const hoverScr = worldToScreen(pointer.hoverWorldX, pointer.hoverWorldY, w, h);
+              if (Math.hypot(hoverScr.sx - scr.sx, hoverScr.sy - scr.sy) < 16) {
+                pointer.hoveredLP = { item, sx: scr.sx, sy: scr.sy };
+              }
+            }
+
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.fillStyle = 'rgba(7, 11, 20, 0.85)';
+            ctx.lineWidth = 1.6;
+            // 绘制菱形准星
+            const d = 5.5;
+            ctx.beginPath();
+            ctx.moveTo(scr.sx, scr.sy - d);
+            ctx.lineTo(scr.sx + d, scr.sy);
+            ctx.lineTo(scr.sx, scr.sy + d);
+            ctx.lineTo(scr.sx - d, scr.sy);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '700 10.5px ui-monospace, monospace';
+            ctx.fillStyle = color;
+            ctx.textAlign = 'center';
+            const offsetY = item.label === 'L5' ? 16 : -9;
+            ctx.fillText(item.label, scr.sx, scr.sy + offsetY);
+            ctx.restore();
+          });
+        }
+
+        // 5. 绘制所有无质量探测器的发光尾迹、合力箭头与本体
+        state.probes.forEach((p) => {
+          const tr = p.trail;
+          if (tr.length > 1) {
+            ctx.save();
+            ctx.lineCap = 'round';
+            for (let i = 1; i < tr.length; i++) {
+              const alpha = (i / tr.length) * 0.78;
+              const ang0 = state.corotating ? 0.0 : tr[i - 1].t;
+              const ang1 = state.corotating ? 0.0 : tr[i].t;
+              const w0 = rotateVec(tr[i - 1].x, tr[i - 1].y, ang0);
+              const w1 = rotateVec(tr[i].x, tr[i].y, ang1);
+              const s0 = worldToScreen(w0.x, w0.y, w, h);
+              const s1 = worldToScreen(w1.x, w1.y, w, h);
+
+              ctx.strokeStyle = p.color;
+              ctx.globalAlpha = alpha;
+              ctx.lineWidth = 1.2 + (i / tr.length) * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(s0.sx, s0.sy);
+              ctx.lineTo(s1.sx, s1.sy);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          const curPos = rotateVec(p.x, p.y, frameAngle);
+          const scr = worldToScreen(curPos.x, curPos.y, w, h);
+
+          if (state.showVectors) {
+            const accRot = rotateVec(p.ax, p.ay, frameAngle);
+            const aMag = Math.hypot(accRot.x, accRot.y);
+            if (aMag > 1e-4) {
+              const visLen = Math.min(54, Math.sqrt(aMag) * 28);
+              drawArrow2D(ctx, scr.sx, scr.sy, scr.sx + (accRot.x / aMag) * visLen, scr.sy - (accRot.y / aMag) * visLen, p.color, 1.8);
+            }
+          }
+
+          drawGlowingStar(ctx, scr.sx, scr.sy, 5.4, p.color, null);
+        });
+
+        // 6. 渲染悬停拉格朗日点详细信息卡片
+        if (pointer.hoveredLP) {
+          const { item, sx, sy } = pointer.hoveredLP;
+          const lines = [
+            `${item.label} · ${item.desc}`,
+            `共转坐标: (${item.x.toFixed(4)}, ${item.y.toFixed(4)})`,
+            `有效势 Ω = ${item.omega.toFixed(5)}  |  临界 C_J = ${item.Cj.toFixed(5)}`
+          ];
+          const bw = 278;
+          const bh = 62;
+          const bx = Math.min(w - bw - 12, Math.max(12, sx + 12));
+          const by = Math.min(h - bh - 12, Math.max(12, sy - bh - 8));
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(7, 11, 20, 0.94)';
+          drawRoundRect(ctx, bx, by, bw, bh, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          ctx.font = '600 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(lines[0], bx + 10, by + 19);
+          ctx.fillStyle = '#f1f5f9';
+          ctx.fillText(lines[1], bx + 10, by + 36);
+          ctx.fillStyle = '#38bdf8';
+          ctx.fillText(lines[2], bx + 10, by + 53);
+          ctx.restore();
+        }
+
+        // 7. 左上角科研状态 HUD
+        const p0 = state.probes[0];
+        const cjDrift = p0 ? Math.abs((p0.Cj - p0.Cj0) / (Math.abs(p0.Cj0) + 1e-12)) : 0;
+        renderViewportHUD(ctx, [
+          `时间 t = ${state.t.toFixed(3)}   |   参考系: ${state.corotating ? '共转系 (ω=1 锁定)' : '惯性系 (双星公转)'}`,
+          `雅可比积分漂移 |ΔC_J/C_J0| = ${cjDrift.toExponential(2)}   |   探测器数量: ${state.probes.length}`,
+          `青色实线 = L1 洛希瓣临界等势面 (Ω=${lp.L1.omega.toFixed(3)}) · 点击空白处投放新探测器`
+        ]);
+      }
+
+      function renderViewportHUD(ctx, lines) {
+        const bx = 14;
+        const by = 12;
+        const bw = 445;
+        const bh = 15 + lines.length * 17;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.86)';
+        drawRoundRect(ctx, bx, by, bw, bh, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        lines.forEach((txt, i) => {
+          ctx.fillStyle = i === 0 ? '#38bdf8' : (i === 1 ? '#34d399' : '#cbd5e1');
+          ctx.fillText(txt, bx + 10, by + 19 + i * 17);
+        });
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 9. 右侧双联同步遥测图表渲染
+      // ==========================================================================
+      function renderRightCharts() {
+        renderChart1();
+        renderChart2();
+      }
+
+      function renderChart1() {
+        const { ctx, w, h } = setupHiDPICanvas(chart1Canvas);
+        const pad = { top: 18, right: 16, bottom: 26, left: 46 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#060a14';
+        ctx.fillRect(0, 0, w, h);
+
+        const hist = state.telemetryHistory;
+        if (hist.length < 2) return;
+
+        const tMin = hist[0].t;
+        const tMax = Math.max(tMin + 0.5, hist[hist.length - 1].t);
+        const toX = (tv) => pad.left + ((tv - tMin) / (tMax - tMin)) * plotW;
+
+        if (state.engine === 'general') {
+          let yMin = Infinity, yMax = -Infinity;
+          hist.forEach((d) => {
+            yMin = Math.min(yMin, d.E, d.K, d.U);
+            yMax = Math.max(yMax, d.E, d.K, d.U);
+          });
+          const margin = Math.max(0.25, (yMax - yMin) * 0.14);
+          yMin -= margin;
+          yMax += margin;
+          const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+          drawChartGridAndAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax);
+
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.U), '#fb7185', 1.7);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.K), '#a78bfa', 1.7);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.E), '#10b981', 2.3);
+        } else {
+          // CR3BP：双归一化刻度绘制 Jacobi 常数 C_J(t) 与距 L4 距离 r_L4(t)
+          let cjMin = Infinity, cjMax = -Infinity;
+          let rMin = 0, rMax = 0.2;
+          hist.forEach((d) => {
+            cjMin = Math.min(cjMin, d.Cj0);
+            cjMax = Math.max(cjMax, d.Cj0);
+            rMax = Math.max(rMax, d.rL4);
+          });
+          const cjMid = 0.5 * (cjMin + cjMax);
+          const cjSpan = Math.max(0.02, (cjMax - cjMin) * 2.5);
+          const yMin = cjMid - cjSpan;
+          const yMax = cjMid + cjSpan;
+          const toYCj = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+          const toYR = (v) => pad.top + plotH - (v / (rMax * 1.18)) * plotH;
+
+          drawChartGridAndAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax);
+          drawPolylineSeries(ctx, hist, toX, (d) => toYR(d.rL4), '#fbbf24', 1.8);
+          drawPolylineSeries(ctx, hist, toX, (d) => toYCj(d.Cj0), '#38bdf8', 2.3);
+        }
+      }
+
+      function renderChart2() {
+        const { ctx, w, h } = setupHiDPICanvas(chart2Canvas);
+        const pad = { top: 18, right: 16, bottom: 26, left: 46 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = '#060a14';
+        ctx.fillRect(0, 0, w, h);
+
+        const hist = state.telemetryHistory;
+        if (hist.length < 2) return;
+
+        const tMin = hist[0].t;
+        const tMax = Math.max(tMin + 0.5, hist[hist.length - 1].t);
+        const toX = (tv) => pad.left + ((tv - tMin) / (tMax - tMin)) * plotW;
+
+        if (state.engine === 'general') {
+          let yMax = 1.5;
+          hist.forEach((d) => {
+            yMax = Math.max(yMax, d.r12, d.r23, d.r13);
+          });
+          yMax *= 1.12;
+          const toY = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+          drawChartGridAndAxes(ctx, pad, plotW, plotH, tMin, tMax, 0, yMax);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r12), '#38bdf8', 1.9);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r23), '#fbbf24', 1.9);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r13), '#fb7185', 1.9);
+        } else {
+          let yMax = 1.2;
+          hist.forEach((d) => {
+            yMax = Math.max(yMax, d.r1, d.r2, d.r1_b);
+          });
+          yMax *= 1.12;
+          const toY = (v) => pad.top + plotH - (v / yMax) * plotH;
+
+          drawChartGridAndAxes(ctx, pad, plotW, plotH, tMin, tMax, 0, yMax);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r1), '#10b981', 2.0);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r2), '#38bdf8', 2.0);
+          drawPolylineSeries(ctx, hist, toX, (d) => toY(d.r1_b), '#a78bfa', 1.6);
+        }
+      }
+
+      function drawChartGridAndAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+
+        for (let i = 0; i <= 3; i++) {
+          const frac = i / 3;
+          const py = pad.top + plotH - frac * plotH;
+          const val = yMin + frac * (yMax - yMin);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(2), pad.left - 5, py + 3);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tMin.toFixed(1)}`, pad.left + 10, pad.top + plotH + 14);
+        ctx.fillText(`${((tMin + tMax) * 0.5).toFixed(1)}`, pad.left + plotW * 0.5, pad.top + plotH + 14);
+        ctx.fillText(`${tMax.toFixed(1)}`, pad.left + plotW - 10, pad.top + plotH + 14);
+        ctx.restore();
+      }
+
+      function drawPolylineSeries(ctx, hist, toX, toY, color, lw) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        hist.forEach((d, idx) => {
+          const px = toX(d.t);
+          const py = toY(d);
+          if (idx === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 10. 左侧实时数值指标刷新
+      // ==========================================================================
+      function syncMetricsPanel() {
+        clockBadge.textContent = `t = ${state.t.toFixed(3)}`;
+
+        if (state.engine === 'general') {
+          const diag = computeGeneralDiagnostics(state.bodies, state.softening);
+          const relErrE = Math.abs((diag.E - state.E0) / (Math.abs(state.E0) + 1e-12));
+
+          m1Label.textContent = '系统总机械能 E';
+          m1Val.textContent = diag.E.toFixed(5);
+          m1Sub.textContent = `|ΔE/E₀| = ${relErrE.toExponential(2)}`;
+
+          m2Label.textContent = '总角动量 L_z';
+          m2Val.textContent = diag.Lz.toFixed(5);
+          m2Sub.textContent = state.presetKey === 'figure8' ? '零角动量编舞 (T=6.3259)' : `动能 K=${diag.K.toFixed(2)}, 势能 U=${diag.U.toFixed(2)}`;
+
+          m3Label.textContent = '间距 r₁₂ / r₂₃';
+          m3Val.textContent = `${diag.r12.toFixed(3)} / ${diag.r23.toFixed(3)}`;
+          m3Sub.textContent = `间距 r₁₃ = ${diag.r13.toFixed(3)}`;
+
+          m4Label.textContent = '三体质量配置';
+          m4Val.textContent = `${state.bodies[0].m.toFixed(1)} : ${state.bodies[1].m.toFixed(1)} : ${state.bodies[2].m.toFixed(1)}`;
+          m4Sub.textContent = `软化因子 ε = ${state.softening.toFixed(2)}`;
+
+          chart1Note.textContent = `E₀ = ${state.E0.toFixed(4)}`;
+          const minR = Math.min(diag.r12, diag.r23, diag.r13);
+          chart2Note.textContent = `瞬时最小间距 = ${minR.toFixed(3)}`;
+        } else {
+          const lp = state.lagrangePoints;
+          const p0 = state.probes[0];
+          const cjDrift = p0 ? Math.abs((p0.Cj - p0.Cj0) / (Math.abs(p0.Cj0) + 1e-12)) : 0;
+
+          m1Label.textContent = '首星雅可比常数 C_J';
+          m1Val.textContent = p0 ? p0.Cj.toFixed(5) : '—';
+          m1Sub.textContent = `|ΔC_J/C_J0| = ${cjDrift.toExponential(2)}`;
+
+          m2Label.textContent = '当前质量比 μ';
+          m2Val.textContent = state.mu.toFixed(4);
+          m2Sub.textContent = state.mu < MU_CRIT ? '低于阈值 0.03852 (稳定)' : '高于阈值 0.03852 (失稳)';
+
+          m3Label.textContent = 'L1 / L2 共线鞍点';
+          m3Val.textContent = `x₁=${lp.L1.x.toFixed(3)}, x₂=${lp.L2.x.toFixed(3)}`;
+          m3Sub.textContent = `L3: x₃=${lp.L3.x.toFixed(3)}, Ω(L1)=${lp.L1.omega.toFixed(3)}`;
+
+          m4Label.textContent = 'L4 / L5 等边顶点';
+          m4Val.textContent = `(${lp.L4.x.toFixed(3)}, ±0.866)`;
+          m4Sub.textContent = `Ω(L4) = ${lp.L4.omega.toFixed(4)}`;
+
+          chart1Note.textContent = p0 ? `C_J0 = ${p0.Cj0.toFixed(4)}` : '';
+          chart2Note.textContent = p0 ? `r₁=${p0.r1.toFixed(2)}, r₂=${p0.r2.toFixed(2)}` : '';
+        }
+      }
+
+      function renderAll() {
+        syncMetricsPanel();
+        renderMainViewport();
+        renderRightCharts();
+      }
+
+      // ==========================================================================
+      // 11. 物理仿真时间推进与主动画循环
+      // ==========================================================================
+      function advancePhysics(dtSim) {
+        if (dtSim <= 0) return;
+
+        if (state.engine === 'general') {
+          const hStep = 0.0005;
+          const steps = Math.max(1, Math.round(dtSim / hStep));
+          const actualDt = dtSim / steps;
+          for (let s = 0; s < steps; s++) {
+            stepGeneralYoshida4(state.bodies, actualDt, state.softening);
+          }
+          state.t += dtSim;
+
+          state.bodies.forEach((b) => {
+            b.trail.push({ t: state.t, x: b.x, y: b.y });
+            while (b.trail.length > state.trailLength) {
+              b.trail.shift();
+            }
+          });
+        } else {
+          const hStep = 0.001;
+          const steps = Math.max(1, Math.round(dtSim / hStep));
+          const actualDt = dtSim / steps;
+          for (let s = 0; s < steps; s++) {
+            for (let i = 0; i < state.probes.length; i++) {
+              stepCR3BPProbeRK4(state.probes[i], actualDt, state.mu);
+            }
+          }
+          state.t += dtSim;
+
+          state.probes.forEach((p) => {
+            updateProbeDiagnostics(p, state.mu, state.lagrangePoints);
+            p.trail.push({ t: state.t, x: p.x, y: p.y });
+            while (p.trail.length > state.trailLength) {
+              p.trail.shift();
+            }
+          });
+        }
+
+        state.telemetryAccum += dtSim;
+        recordTelemetrySample(false);
+      }
+
+      function setPlayState(playing) {
+        state.isPlaying = playing;
+        playIcon.textContent = playing ? '❚❚' : '▶';
+        playText.textContent = playing ? '暂停' : '播放';
+      }
+
+      function animateLoop(timestamp) {
+        try {
+          if (state.lastFrameTime === null) {
+            state.lastFrameTime = timestamp;
+          }
+          const rawDt = (timestamp - state.lastFrameTime) / 1000.0;
+          state.lastFrameTime = timestamp;
+          const clampedDt = Math.min(rawDt, 0.05);
+
+          if (state.isPlaying) {
+            // 基准时间缩放因子，保证"8"字形一个周期 T≈6.32s 在 1.0x 下约 6.3 秒优雅完成
+            advancePhysics(clampedDt * state.speed);
+          }
+
+          renderAll();
+        } catch (err) {
+          console.error('三体实验室仿真循环异常:', err);
+        }
+        requestAnimationFrame(animateLoop);
+      }
+
+      // ==========================================================================
+      // 12. 控件事件与画布交互（点击投放探测器、缩放、平移、悬停）
+      // ==========================================================================
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          applyPreset(btn.dataset.preset, false);
+          setPlayState(true);
+        });
+      });
+
+      muSlider.addEventListener('input', (e) => {
+        state.mu = parseFloat(e.target.value);
+        state.lagrangePoints = solveLagrangePoints(state.mu);
+        state.rocheContours = rebuildRocheContours(state.mu, state.lagrangePoints);
+        state.probes.forEach((p) => {
+          updateProbeDiagnostics(p, state.mu, state.lagrangePoints);
+          p.Cj0 = p.Cj;
+        });
+        syncControlsWithState();
+        renderAll();
+      });
+
+      dvSlider.addEventListener('input', (e) => {
+        state.dvPercent = parseFloat(e.target.value);
+        state.t = 0.0;
+        state.telemetryHistory = [];
+        state.telemetryAccum = 0.0;
+        initFigure8Bodies(state.dvPercent);
+        recordTelemetrySample(true);
+        syncControlsWithState();
+        renderAll();
+      });
+
+      speedSlider.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        speedVal.textContent = `${state.speed.toFixed(1)}x`;
+      });
+
+      trailSlider.addEventListener('input', (e) => {
+        state.trailLength = parseInt(e.target.value, 10);
+        trailVal.textContent = `${state.trailLength}`;
+        state.bodies.forEach((b) => {
+          while (b.trail.length > state.trailLength) b.trail.shift();
+        });
+        state.probes.forEach((p) => {
+          while (p.trail.length > state.trailLength) p.trail.shift();
+        });
+        renderAll();
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        setPlayState(!state.isPlaying);
+      });
+
+      stepBtn.addEventListener('click', () => {
+        setPlayState(false);
+        advancePhysics(0.04);
+        renderAll();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        applyPreset(state.presetKey, true);
+        setPlayState(true);
+      });
+
+      toggleCorotating.addEventListener('change', (e) => {
+        state.corotating = e.target.checked;
+        syncControlsWithState();
+        renderAll();
+      });
+
+      toggleRoche.addEventListener('change', (e) => {
+        state.showRoche = e.target.checked;
+        renderAll();
+      });
+
+      toggleLagrange.addEventListener('change', (e) => {
+        state.showLagrange = e.target.checked;
+        renderAll();
+      });
+
+      toggleVectors.addEventListener('change', (e) => {
+        state.showVectors = e.target.checked;
+        renderAll();
+      });
+
+      toggleGrid.addEventListener('change', (e) => {
+        state.showGrid = e.target.checked;
+        renderAll();
+      });
+
+      clearProbesBtn.addEventListener('click', () => {
+        state.probes = state.probes.filter((p) => !p.isUser);
+        syncControlsWithState();
+        renderAll();
+      });
+
+      resetCameraBtn.addEventListener('click', () => {
+        camera.centerX = state.engine === 'cr3bp' ? 0.1 : 0.0;
+        camera.centerY = 0.0;
+        camera.zoom = 1.0;
+        renderAll();
+      });
+
+      // 主画布交互：拖拽平移、滚轮缩放、CR3BP 模式下点击投放新探测器
+      mainCanvas.addEventListener('pointerdown', (e) => {
+        pointer.isDown = true;
+        pointer.hasMoved = false;
+        pointer.startX = e.clientX;
+        pointer.startY = e.clientY;
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+        mainCanvas.setPointerCapture(e.pointerId);
+      });
+
+      mainCanvas.addEventListener('pointermove', (e) => {
+        const rect = mainCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const worldPt = screenToWorld(sx, sy, rect.width, rect.height);
+        pointer.hoverWorldX = worldPt.wx;
+        pointer.hoverWorldY = worldPt.wy;
+
+        if (!pointer.isDown) {
+          if (!state.isPlaying) renderMainViewport();
+          return;
+        }
+
+        const dx = e.clientX - pointer.lastX;
+        const dy = e.clientY - pointer.lastY;
+        if (Math.hypot(e.clientX - pointer.startX, e.clientY - pointer.startY) > 4) {
+          pointer.hasMoved = true;
+        }
+
+        if (pointer.hasMoved) {
+          const sc = getScalePx(rect.width, rect.height);
+          camera.centerX -= dx / sc;
+          camera.centerY += dy / sc;
+          if (!state.isPlaying) renderMainViewport();
+        }
+
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+      });
+
+      mainCanvas.addEventListener('pointerup', (e) => {
+        if (!pointer.isDown) return;
+        pointer.isDown = false;
+        mainCanvas.releasePointerCapture(e.pointerId);
+
+        // 若是原地点击（未拖拽）且处于 CR3BP 模式，则在点击处投放一颗新探测器！
+        if (!pointer.hasMoved && state.engine === 'cr3bp') {
+          const rect = mainCanvas.getBoundingClientRect();
+          const sx = e.clientX - rect.left;
+          const sy = e.clientY - rect.top;
+          const clickedWorld = screenToWorld(sx, sy, rect.width, rect.height);
+
+          // 若当前未锁定共转系，需将屏幕世界坐标逆旋转 -t 还原到共转系坐标
+          const rotPt = state.corotating
+            ? { x: clickedWorld.wx, y: clickedWorld.wy }
+            : rotateVec(clickedWorld.wx, clickedWorld.wy, -state.t);
+
+          const color = PROBE_PALETTE[state.probes.length % PROBE_PALETTE.length];
+          const newProbe = createProbeObject(
+            `user_${Date.now()}`,
+            `自定义探测器 #${state.probes.length + 1}`,
+            color,
+            rotPt.x,
+            rotPt.y,
+            0.0,
+            0.0,
+            true
+          );
+          state.probes.push(newProbe);
+          syncControlsWithState();
+          renderAll();
+        }
+      });
+
+      mainCanvas.addEventListener('pointerleave', () => {
+        pointer.hoverWorldX = null;
+        pointer.hoverWorldY = null;
+        pointer.hoveredLP = null;
+      });
+
+      mainCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+        camera.zoom = Math.max(0.25, Math.min(8.0, camera.zoom * zoomFactor));
+        if (!state.isPlaying) renderMainViewport();
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          playPauseBtn.click();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        renderAll();
+      });
+
+      window.onload = function () {
+        applyPreset('figure8', false);
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

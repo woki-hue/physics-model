@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>广义相对论：黑洞第一人称视野与光路绕后成像实验室</title>
+  <style>
+    /* ==========================================================================
+       1. 深空相对论光学实验室视觉令牌 (Zero-Dependency)
+       ========================================================================== */
+    :root {
+      --bg-void: #050811;
+      --bg-panel: #0c1222;
+      --bg-panel-glass: rgba(12, 18, 34, 0.93);
+      --bg-sub: rgba(5, 9, 20, 0.9);
+      --border-dim: #1e293b;
+      --border-glow: rgba(56, 189, 248, 0.45);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --c-cyan: #38bdf8;      /* 前方星空光线 & 光子球层 */
+      --c-amber: #f59e0b;     /* 吸积盘光线 & 多普勒增亮 */
+      --c-magenta: #e879f9;   /* 身后星空绕前倒灌光线 (Wrap-Around Rear Rays) */
+      --c-coral: #fb7185;     /* 事件视界阴影捕获 & 强场阈值 */
+      --c-emerald: #34d399;   /* 探测视线 & 爱因斯坦环 & 蓝移遥测 */
+      --c-violet: #a78bfa;    /* 平直时空对照曲线 */
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 18px 42px -12px rgba(2, 6, 23, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 88% 5%, rgba(232, 121, 249, 0.08) 0%, transparent 42%),
+        linear-gradient(180deg, #050811 0%, #080d1b 60%, #0c1326 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-i {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.84em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    .sqrt-box {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-inner {
+      border-top: 1px solid currentColor;
+      padding: 1px 3px 0;
+      margin-left: 1px;
+    }
+
+    /* ==========================================================================
+       2. 顶部实验室标题栏与核心公式栏
+       ========================================================================== */
+    .topbar {
+      background: rgba(5, 8, 17, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1740px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: radial-gradient(circle at center, #000000 30%, rgba(245, 158, 11, 0.65) 54%, rgba(232, 121, 249, 0.25) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.01rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(232, 121, 249, 0.13);
+      color: var(--c-magenta);
+      border: 1px solid rgba(232, 121, 249, 0.38);
+    }
+
+    .brand-sub {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-formulas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .hf-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 4px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hf-pill.highlight {
+      border-color: rgba(232, 121, 249, 0.42);
+      background: linear-gradient(145deg, #0c1222, #1f1128);
+    }
+
+    .hf-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hf-pill.highlight .hf-label {
+      color: var(--c-magenta);
+    }
+
+    .hf-math {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       3. 三区响应式主工作台 (左侧控制栏 + 右侧双联视口与三联遥测图)
+       ========================================================================== */
+    .workspace-shell {
+      max-width: 1740px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: grid;
+      grid-template-columns: 344px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .workspace-shell {
+        padding: 10px 10px 22px;
+      }
+      .topbar-inner {
+        padding: 9px 12px;
+      }
+    }
+
+    .sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .main-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-panel-glass);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 8px var(--c-cyan);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. 预设按钮、滑块、开关与理论公式卡
+       ========================================================================== */
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      width: 100%;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 7px 9px;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      background: rgba(16, 25, 46, 0.95);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(90deg, rgba(232, 121, 249, 0.16), rgba(56, 189, 248, 0.09));
+      border-color: var(--c-magenta);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--c-magenta);
+    }
+
+    .preset-name {
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .preset-desc {
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+      line-height: 1.32;
+    }
+
+    .preset-tag {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: var(--c-magenta);
+      background: rgba(232, 121, 249, 0.13);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    @media (max-width: 400px) {
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-size: 0.72rem;
+      gap: 4px;
+    }
+
+    .slider-label {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .slider-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      border: 2px solid #050811;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .vec-tag {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .switch-pill {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .switch-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 0.2s;
+    }
+
+    .switch-pill input:checked + .switch-track {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--c-cyan);
+    }
+
+    .switch-pill input:checked + .switch-track::after {
+      transform: translateX(16px);
+      background: var(--c-cyan);
+    }
+
+    .formula-box {
+      background: linear-gradient(160deg, rgba(5, 9, 20, 0.96), rgba(18, 16, 38, 0.9));
+      border: 1px solid rgba(232, 121, 249, 0.28);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+
+    .fb-section {
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .fb-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .fb-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--c-magenta);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fb-eq {
+      font-size: 0.77rem;
+      color: #f8fafc;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .fb-note {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .metric-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .metric-k {
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-v {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    .metric-sub {
+      font-size: 0.61rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 双联主视口 (左：俯视弯曲光路追迹 | 右：宇航员第一人称目镜视野)
+       ========================================================================== */
+    .dual-viewports-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 1240px) {
+      .dual-viewports-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .status-pill {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--c-cyan);
+    }
+
+    .status-pill.wrap {
+      border-color: rgba(232, 121, 249, 0.55);
+      background: rgba(232, 121, 249, 0.16);
+      color: var(--c-magenta);
+    }
+
+    .status-pill.abyss {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--c-coral);
+    }
+
+    .visor-tabs {
+      display: inline-flex;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .visor-tab {
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .visor-tab.active {
+      background: rgba(232, 121, 249, 0.22);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(232, 121, 249, 0.55);
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-dim);
+      background: #03060d;
+    }
+
+    #topDownCanvas,
+    #visorCanvas {
+      display: block;
+      width: 100%;
+      height: 460px;
+      touch-action: none;
+    }
+
+    #topDownCanvas {
+      cursor: grab;
+    }
+    #topDownCanvas:active {
+      cursor: grabbing;
+    }
+
+    #visorCanvas {
+      cursor: crosshair;
+    }
+
+    @media (max-width: 900px) {
+      #topDownCanvas,
+      #visorCanvas {
+        height: 375px;
+      }
+    }
+
+    .legend-strip {
+      margin-top: 7px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 底部三联同步遥测图表 */
+    .bottom-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1280px) {
+      .bottom-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .bottom-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 210px;
+    }
+
+    .chart-foot {
+      margin-top: 6px;
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部天体物理实验室导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <ellipse cx="12" cy="12" rx="10" ry="3.2" stroke="#f59e0b" stroke-width="1.6" />
+            <circle cx="12" cy="12" r="6.2" stroke="#e879f9" stroke-width="1.5" stroke-dasharray="2.5 2" />
+            <circle cx="12" cy="12" r="4.0" fill="#000000" stroke="#fb7185" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>广义相对论：黑洞第一人称视野与光路绕后成像实验室</span>
+            <span class="lab-badge">Binet 相对论零测地线 RK4 逆向光线追迹 · 光路可逆原理</span>
+          </div>
+          <div class="brand-sub">
+            为何向前看却能看见身后星空与自己后脑勺？—— 史瓦西强场光线弯曲与第一人称相对论目镜模拟器
+          </div>
+        </div>
+      </div>
+
+      <div class="header-formulas">
+        <div class="hf-pill highlight">
+          <div class="hf-label">Binet 相对论光子轨道方程 (u = 1/r)</div>
+          <div class="hf-math">
+            <span class="frac"><span>d&sup2;<i class="math-i">u</i></span><span>d<i class="math-i">&varphi;</i>&sup2;</span></span> + <i class="math-i">u</i> =
+            <span style="color:var(--c-magenta);">3<i class="math-i">Mu</i>&sup2;</span>, &nbsp;
+            <span class="frac"><span>d<i class="math-i">u</i></span><span>d<i class="math-i">&varphi;</i></span></span>(0) =
+            <span class="frac"><span>cot <i class="math-i">&alpha;</i></span><span><i class="math-i">r</i><sub>obs</sub></span></span><span class="sqrt-box">&radic;<span class="sqrt-inner">1 &minus; <span class="frac"><span>2<i class="math-i">M</i></span><span><i class="math-i">r</i><sub>obs</sub></span></span></span></span>
+          </div>
+        </div>
+        <div class="hf-pill">
+          <div class="hf-label">黑洞阴影临界张角 &amp; 引力蓝移因子</div>
+          <div class="hf-math">
+            sin <i class="math-i">&alpha;</i><sub>sh</sub> = <span class="frac"><span>3<span class="sqrt-box">&radic;<span class="sqrt-inner">3</span></span><i class="math-i">M</i></span><span><i class="math-i">r</i><sub>obs</sub></span></span><span class="sqrt-box">&radic;<span class="sqrt-inner">1 &minus; <span class="frac"><span>2<i class="math-i">M</i></span><span><i class="math-i">r</i><sub>obs</sub></span></span></span></span>, &nbsp;
+            1 + <i class="math-i">z</i> = (1 &minus; <span class="frac"><span>2<i class="math-i">M</i></span><span><i class="math-i">r</i><sub>obs</sub></span></span>)<sup>&minus;1/2</sup>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 三区响应式主工作台 -->
+  <div class="workspace-shell">
+    <!-- 左侧控制与理论推导栏 -->
+    <aside class="sidebar-col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-magenta);box-shadow:0 0 8px var(--c-magenta);"></span>
+            <span>宇航员观测位置与光路参数</span>
+          </div>
+          <span class="mono" style="font-size:0.7rem;color:var(--c-cyan);" id="rObsBadge">r_obs = 6.00 M</span>
+        </div>
+
+        <!-- 4 个核心相对论视野预设 -->
+        <div class="preset-stack" id="presetContainer"></div>
+
+        <!-- 4 个实时滑块 -->
+        <div class="sliders-stack">
+          <div class="slider-pair">
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slRobs">观测距离 <i class="math-i">r</i><sub>obs</sub>/<i class="math-i">M</i></label>
+                <span class="slider-badge mono" id="valRobs">6.00 M</span>
+              </div>
+              <input type="range" id="slRobs" min="2.12" max="20.00" step="0.02" value="6.00" />
+            </div>
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slTilt">吸积盘倾角 <i class="math-i">&iota;</i></label>
+                <span class="slider-badge mono" id="valTilt">11.0°</span>
+              </div>
+              <input type="range" id="slTilt" min="2.0" max="28.0" step="0.5" value="11.0" />
+            </div>
+          </div>
+
+          <div class="slider-pair">
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slGaze">探测视线角 <i class="math-i">&alpha;</i></label>
+                <span class="slider-badge mono" id="valGaze">+52.0°</span>
+              </div>
+              <input type="range" id="slGaze" min="-180.0" max="180.0" step="0.5" value="52.0" />
+            </div>
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slRayCount">追迹光束密度</label>
+                <span class="slider-badge mono" id="valRayCount">32 束</span>
+              </div>
+              <input type="range" id="slRayCount" min="16" max="48" step="2" value="32" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 图层与相对论效应开关 -->
+        <div class="toggles-group">
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#f59e0b;"></i>显示赤道吸积盘 (6M ~ 18M)</span>
+            <span class="switch-pill"><input type="checkbox" id="tgDisk" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#e879f9;"></i>显示天球经纬网格与身后星空警示区</span>
+            <span class="switch-pill"><input type="checkbox" id="tgSkyGrid" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#38bdf8;"></i>启用相对论引力蓝移与多普勒增亮</span>
+            <span class="switch-pill"><input type="checkbox" id="tgBlueshift" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#a78bfa;"></i>叠加平直时空 (无引力) 阴影与视线对照</span>
+            <span class="switch-pill"><input type="checkbox" id="tgFlatRef" checked /><span class="switch-track"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 光路可逆原理解析与实时指标卡片 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-emerald);box-shadow:0 0 8px var(--c-emerald);"></span>
+            <span>光路可逆成像原理与实时物理量</span>
+          </div>
+          <span class="mono" style="font-size:0.67rem;color:var(--c-emerald);">RK4 逆向追迹</span>
+        </div>
+
+        <div class="formula-box">
+          <div class="fb-section">
+            <div class="fb-tag"><span>1. 为何向前看 (&alpha; &lt; 90&deg;) 能看见身后？</span><span class="mono">光路可逆原理</span></div>
+            <div class="fb-note">从宇航员目镜朝前发射一条逆向追迹光线：当它贴近 <b class="mono">r = 3M</b> 光子球层时，偏折角 <b class="mono">|&Delta;&phi;| &ge; 180&deg;</b>，光线掉头射向宇航员正后方！因此，你身后的恒星（甚至你自己的后脑勺）发出的光会绕黑洞半圈从正前方射入眼睛。</div>
+          </div>
+          <div class="fb-section">
+            <div class="fb-tag"><span>2. 跨过 r = 3M 光子球层的视野反转</span><span class="mono">&alpha;_sh &gt; 90&deg;</span></div>
+            <div class="fb-eq" style="font-size:0.74rem;">
+              <i class="math-i">r</i><sub>obs</sub> = 3<i class="math-i">M</i> &rArr; <i class="math-i">&alpha;</i><sub>sh</sub> = 90&deg; (阴影吞噬半个宇宙)<br />
+              <i class="math-i">r</i><sub>obs</sub> &lt; 3<i class="math-i">M</i> &rArr; <i class="math-i">&alpha;</i><sub>sh</sub> &gt; 90&deg; (全宇宙缩进背后光锥)
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </section>
+    </aside>
+
+    <!-- 右侧主舞台：双联同步视口 + 底部三联遥测图 -->
+    <main class="main-stage-col">
+      <section class="dual-viewports-grid">
+        <!-- 左视口：俯视弯曲时空与逆向光路追迹图 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot"></span>
+              <span>俯视弯曲时空与逆向光路追迹图</span>
+            </div>
+            <span class="status-pill" id="topDownStatus">可拖动宇航员径向移动</span>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="topDownCanvas"></canvas>
+          </div>
+
+          <div class="legend-strip">
+            <div class="legend-items">
+              <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>被视界吞噬</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;"></i>击中吸积盘</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#e879f9;"></i>绕前倒灌(来自身后)</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>前方星空</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#34d399;"></i>探测视线 &alpha;</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右视口：宇航员第一人称目镜视野 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+              <span>宇航员第一人称目镜视野</span>
+            </div>
+            <div class="visor-tabs" role="tablist">
+              <button type="button" class="visor-tab active" id="tabVisor3D" data-vmode="3d">3D 吸积盘前视镜头</button>
+              <button type="button" class="visor-tab" id="tabVisorPano" data-vmode="pano">360&deg; 全景视野展开</button>
+            </div>
+          </div>
+
+          <div class="canvas-shell">
+            <canvas id="visorCanvas"></canvas>
+          </div>
+
+          <div class="legend-strip">
+            <span id="visorCaption">前视 140&deg; 广角镜头：洋红网格为被黑洞掰弯到前方的“身后星空”，双拱环为黑洞背后的吸积盘</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部三联同步遥测图表 -->
+      <section class="bottom-charts-grid">
+        <!-- Chart 1: 黑洞阴影角半径 α_sh(r) vs 平直时空视张角 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-coral);box-shadow:0 0 8px var(--c-coral);"></span>
+              <span>黑洞阴影张角 &alpha;<sub>sh</sub>(<i class="math-i">r</i><sub>obs</sub>) 演化</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-coral);" id="chart1Note">&alpha;_sh = 44.9&deg;</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart1Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span>珊瑚线为 GR 阴影张角（在 r=3M 跨越 90&deg;），紫虚线为平直时空视张角</span>
+            <span class="mono" style="color:var(--c-magenta);" id="chart1SkyPct">占全天 14.6%</span>
+          </div>
+        </div>
+
+        <!-- Chart 2: 光线总偏折角 |Δφ(α)| 随视线角分布 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-magenta);box-shadow:0 0 8px var(--c-magenta);"></span>
+              <span>光线偏折角 |&Delta;&phi;(&alpha;)| 与绕后阈值</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-emerald);" id="chart2Note">|&Delta;&phi;| = 38.2&deg;</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart2Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span>绿虚线 180&deg; 以上为“身后景色绕前倒灌区”，360&deg; 为“后脑勺自成像光子环”</span>
+            <span class="mono" style="color:var(--c-cyan);">峰位于 &plusmn;&alpha;_sh</span>
+          </div>
+        </div>
+
+        <!-- Chart 3: 引力蓝移因子 1+z 与固有时流逝率 dτ/dt -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-emerald);box-shadow:0 0 8px var(--c-emerald);"></span>
+              <span>引力蓝移 1+<i class="math-i">z</i> 与时间膨胀 d&tau;/dt</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-emerald);" id="chart3Note">1+z = 1.225</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart3Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span>越靠近事件视界 r=2M，宇航员局部时钟越慢，外部宇宙星光蓝移越剧烈</span>
+            <span class="mono" style="color:var(--c-amber);" id="chart3Tau">d&tau;/dt = 0.816</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 广义相对论：黑洞第一人称视野与光路绕后成像实验室
+     * 核心物理与光学内核 (G = c = 1, M = 1):
+     *   1. 严格逆向求解史瓦西 Binet 零测地线方程:
+     *      d²u/dφ² + u = 3Mu², u(0) = 1/r_obs, du/dφ(0) = (cot α / r_obs)√(1 - 2M/r_obs)
+     *   2. 构建 360 点高分辨率逆向光线查找表 (LUT)，实时解析:
+     *      - 黑洞阴影吞噬区 (u >= 1/2M)
+     *      - 逃逸光线渐近方向 φ_∞(α) 与总偏折角 Δφ(α)
+     *      - 身后星空绕前倒灌区 (looking forward α < 90° yet cos(φ_∞) > 0)
+     *      - 赤道吸积盘 (6M ~ 18M) 多重像交点 (正面盘、背面上下双拱环、高阶光子环)
+     *   3. 实时渲染 140° 广角第一人称目镜 3D 图像与 360° 全景视野条带图。
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const M = 1.0;
+      const Rs = 2.0 * M;
+      const Rph = 3.0 * M;
+      const Risco = 6.0 * M;
+      const RdiskOut = 18.0 * M;
+      const TWO_PI = Math.PI * 2.0;
+      const DEG2RAD = Math.PI / 180.0;
+      const RAD2DEG = 180.0 / Math.PI;
+      const SQRT3 = Math.sqrt(3.0);
+
+      // ==========================================================================
+      // 1. 实验全局状态与 4 大物理情景预设
+      // ==========================================================================
+      const state = {
+        preset: 'gargantua',
+        rObs: 6.0,          // 观测者径向坐标 r_obs / M (2.12 ~ 20.0)
+        diskTiltDeg: 11.0,  // 吸积盘倾角 ι (度)
+        gazeDeg: 52.0,      // 探测视线角 α (-180° ~ +180°, 0° 为正对黑洞中心)
+        rayCount: 32,       // 俯视光束追迹数量
+        visorMode: '3d',    // '3d' | 'pano'
+
+        // 图层与物理效应开关
+        showDisk: true,
+        showSkyGrid: true,
+        useBlueshift: true,
+        showFlatRef: true,
+
+        // 实时预计算的逆向光线查找表与扇面轨迹
+        lut: [],            // 361 个 α ∈ [0, π] 精确积分样本
+        fanRays: [],        // 俯视视口中的扇面光线路径
+        probeRay: null,     // 当前探测视线 α 的精确轨迹
+        stars3D: [],        // 天球 3D 随机恒星目录
+
+        // 动画相位（用于流动光子脉冲与吸积盘旋转纹理）
+        animPhase: 0.0,
+        lastFrameTime: null
+      };
+
+      const PRESETS = [
+        {
+          id: 'far_lens',
+          name: '1. 远距引力透镜 (r = 12M)',
+          desc: '经典爱因斯坦环尺度，吸积盘背面开始向上下拱起',
+          tag: 'r = 12M',
+          rObs: 12.0, diskTiltDeg: 10.0, gazeDeg: 26.0
+        },
+        {
+          id: 'gargantua',
+          name: '2. 《星际穿越》吸积盘奇观 (r = 6M)',
+          desc: 'ISCO 轨道观测：黑洞背面吸积盘被掰弯形成上下双光环',
+          tag: 'r = 6M',
+          rObs: 6.0, diskTiltDeg: 11.0, gazeDeg: 52.0
+        },
+        {
+          id: 'photon_sphere',
+          name: '3. 光子球层：看见自己后脑勺 (r = 3.02M)',
+          desc: '阴影占满半边天 (α_sh ≈ 86°)，向前看即可接收身后 180°~360° 光线！',
+          tag: 'r = 3.02M',
+          rObs: 3.02, diskTiltDeg: 8.0, gazeDeg: 88.5
+        },
+        {
+          id: 'horizon_abyss',
+          name: '4. 视界深渊：全宇宙缩成背后光锥 (r = 2.25M)',
+          desc: '进入光子球内侧 (r < 3M)，阴影吞噬 >136° 视野，外部星空缩成刺眼蓝移光锥',
+          tag: 'r = 2.25M',
+          rObs: 2.25, diskTiltDeg: 12.0, gazeDeg: 142.0
+        }
+      ];
+
+      // 生成确定性天球恒星表 (均匀分布在单位球面上)
+      function initCelestialStars() {
+        let seed = 987654321;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        const stars = [];
+        for (let i = 0; i < 420; i++) {
+          const z = 2.0 * rand() - 1.0; // cos(theta) ∈ [-1, 1], z > 0 为宇航员身后半球
+          const phi = rand() * TWO_PI;
+          const rXY = Math.sqrt(Math.max(0.0, 1.0 - z * z));
+          stars.push({
+            x: rXY * Math.cos(phi),
+            y: rXY * Math.sin(phi),
+            z: z,
+            mag: 0.5 + rand() * 1.6,
+            temp: rand() // 0 = 暖金, 0.5 = 纯白, 1 = 蓝白
+          });
+        }
+        state.stars3D = stars;
+      }
+
+      // ==========================================================================
+      // 2. 精确解析物理量与 Binet 零测地线 RK4 逆向追迹引擎
+      // ==========================================================================
+
+      /**
+       * 计算静态观测者位于 r_obs 处的黑洞阴影临界角半径 α_sh (弧度)
+       * 精确包含 r_obs < 3M 时 α_sh > 90° 的强场分支
+       */
+      function computeShadowAngleRad(rObs) {
+        if (rObs <= Rs) return Math.PI;
+        const metricF = Math.max(0.0, 1.0 - Rs / rObs);
+        const sinVal = Math.min(1.0, ((3.0 * SQRT3 * M) / rObs) * Math.sqrt(metricF));
+        const baseAsin = Math.asin(sinVal);
+        return rObs >= Rph ? baseAsin : (Math.PI - baseAsin);
+      }
+
+      /**
+       * 平直时空 (无引力) 下半径为 2M 球体的几何张角 (弧度)
+       */
+      function computeFlatAngleRad(rObs) {
+        if (rObs <= Rs) return Math.PI * 0.5;
+        return Math.asin(Math.min(1.0, Rs / rObs));
+      }
+
+      /**
+       * 单条逆向零测地线 RK4 积分器:
+       * 从观测者 (r_obs, φ = 0) 以局部视线偏离角 alphaAbs ∈ [0, π] 射出
+       * @param {number} alphaAbs 视线与黑洞中心方向夹角 [0, π]
+       * @param {boolean} recordPoints 是否保存 (x, y) 轨迹点供俯视画布渲染
+       */
+      function traceBackwardGeodesic(alphaAbs, recordPoints = false) {
+        const rObs = state.rObs;
+        const uHor = 1.0 / Rs; // 0.5
+
+        if (alphaAbs < 1e-4) {
+          return {
+            alpha: alphaAbs,
+            captured: true,
+            phiEnd: 0.0,
+            deflectionRad: Math.PI,
+            isWrapRear: false,
+            isRearBeacon: false,
+            rSamples: [rObs, Rs],
+            phiStep: 0.05,
+            pts: recordPoints ? [{ x: rObs, y: 0 }, { x: Rs, y: 0 }] : null
+          };
+        }
+
+        if (alphaAbs > Math.PI - 1e-4) {
+          return {
+            alpha: alphaAbs,
+            captured: false,
+            phiEnd: 0.0,
+            deflectionRad: 0.0,
+            isWrapRear: false,
+            isRearBeacon: false,
+            rSamples: [rObs, 40.0],
+            phiStep: 0.05,
+            pts: recordPoints ? [{ x: rObs, y: 0 }, { x: 24.0, y: 0 }] : null
+          };
+        }
+
+        const metricF = Math.max(1e-6, 1.0 - Rs / rObs);
+        let u = 1.0 / rObs;
+        let v = (Math.cos(alphaAbs) / Math.sin(alphaAbs)) * (Math.sqrt(metricF) / rObs);
+        let phi = 0.0;
+
+        const phiStepSample = 0.035;
+        const rSamples = [rObs];
+        let nextSamplePhi = phiStepSample;
+
+        const pts = recordPoints ? [{ x: rObs, y: 0.0 }] : null;
+
+        let captured = false;
+        const maxPhi = 4.2 * Math.PI;
+        const maxSteps = 2800;
+
+        for (let step = 0; step < maxSteps; step++) {
+          // 自适应步长：当 u 靠近光子球 u = 1/3 或视界 u = 1/2 时加密步长
+          const h = u > 0.26 ? 0.008 : 0.018;
+
+          // RK4 for d²u/dφ² = 3Mu² - u
+          const k1u = v;
+          const k1v = 3.0 * M * u * u - u;
+
+          const u2 = u + 0.5 * h * k1u;
+          const v2 = v + 0.5 * h * k1v;
+          const k2u = v2;
+          const k2v = 3.0 * M * u2 * u2 - u2;
+
+          const u3 = u + 0.5 * h * k2u;
+          const v3 = v + 0.5 * h * k2v;
+          const k3u = v3;
+          const k3v = 3.0 * M * u3 * u3 - u3;
+
+          const u4 = u + h * k3u;
+          const v4 = v + h * k3v;
+          const k4u = v4;
+          const k4v = 3.0 * M * u4 * u4 - u4;
+
+          const prevU = u;
+          const prevPhi = phi;
+          u += (h / 6.0) * (k1u + 2.0 * k2u + 2.0 * k3u + k4u);
+          v += (h / 6.0) * (k1v + 2.0 * k2v + 2.0 * k3v + k4v);
+          phi += h;
+
+          // 1. 坠入事件视界 (u >= 0.5)
+          if (u >= uHor) {
+            const frac = (uHor - prevU) / Math.max(1e-9, u - prevU);
+            phi = prevPhi + frac * h;
+            u = uHor;
+            captured = true;
+            if (pts) {
+              pts.push({ x: Rs * Math.cos(phi), y: Rs * Math.sin(phi) });
+            }
+            break;
+          }
+
+          // 2. 逃逸至无穷远 (u <= 0)
+          if (u <= 0.0) {
+            const frac = prevU / Math.max(1e-9, prevU - u);
+            phi = prevPhi + frac * h;
+            u = 0.0;
+            captured = false;
+            if (pts) {
+              pts.push({ x: 26.0 * Math.cos(phi), y: 26.0 * Math.sin(phi) });
+            }
+            break;
+          }
+
+          const rCur = 1.0 / u;
+
+          // 等间隔 φ 采样 r(φ)，用于快速求解 3D 吸积盘平面交点
+          while (phi >= nextSamplePhi && rSamples.length < 400) {
+            rSamples.push(rCur);
+            nextSamplePhi += phiStepSample;
+          }
+
+          if (pts && (step % 2 === 0 || rCur < 3.5)) {
+            if (rCur <= 26.0) {
+              pts.push({ x: rCur * Math.cos(phi), y: rCur * Math.sin(phi) });
+            }
+          }
+
+          if (phi >= maxPhi) {
+            // 绕光子球超过两圈仍未逃逸，归类为视界捕获临界边缘
+            captured = v > 0;
+            break;
+          }
+        }
+
+        // 计算总偏折角 Δφ = φ_end - (π - α)
+        const flatPhi = Math.PI - alphaAbs;
+        const deflectionRad = captured ? Math.PI : Math.max(0.0, phi - flatPhi);
+
+        // 判定是否属于“向前/侧向看却接收到身后星空光线”
+        // 渐近方向 cos(phi) > 0 表示光来自观测者背后的半空间 (x > 0)
+        const comesFromRearSky = !captured && (Math.cos(phi) > 0.0);
+        const isWrapRear = comesFromRearSky && (alphaAbs < Math.PI * 0.52);
+
+        // 判定是否对准正后方的“后脑勺/背后信标” (cos(phi) > 0.985 且绕过黑洞偏折 >= 90°)
+        const isRearBeacon = !captured && (Math.cos(phi) > 0.982) && (phi > Math.PI);
+
+        return {
+          alpha: alphaAbs,
+          captured,
+          phiEnd: phi,
+          deflectionRad,
+          comesFromRearSky,
+          isWrapRear,
+          isRearBeacon,
+          rSamples,
+          phiStep: phiStepSample,
+          pts
+        };
+      }
+
+      /**
+       * 重建全部逆向光线查找表 (361 点) 与俯视扇面光束
+       */
+      function rebuildRayTracingCache() {
+        const lut = [];
+        const N = 360;
+        for (let i = 0; i <= N; i++) {
+          const alpha = (i / N) * Math.PI;
+          lut.push(traceBackwardGeodesic(alpha, false));
+        }
+        state.lut = lut;
+
+        // 重建俯视视口扇面追迹光束
+        const fan = [];
+        const halfRays = Math.max(8, Math.round(state.rayCount / 2));
+        for (let i = 1; i <= halfRays; i++) {
+          // 在阴影临界角附近加密采样以展示绕黑洞多圈的壮观光路
+          const t = i / (halfRays + 0.5);
+          const alpha = t * Math.PI;
+          const base = traceBackwardGeodesic(alpha, true);
+          fan.push({ sign: 1, data: base });
+          fan.push({ sign: -1, data: base });
+        }
+        // 额外在临界角附近插入 2 对高偏折绕后光线，确保视觉清晰展现 180°~360° 绕射
+        const aSh = computeShadowAngleRad(state.rObs);
+        [0.012, 0.045].forEach((delta) => {
+          const aWrap = Math.min(Math.PI - 0.02, aSh + delta);
+          const tr = traceBackwardGeodesic(aWrap, true);
+          fan.push({ sign: 1, data: tr });
+          fan.push({ sign: -1, data: tr });
+        });
+
+        state.fanRays = fan;
+        updateProbeRay();
+      }
+
+      function updateProbeRay() {
+        const alphaAbs = Math.abs(state.gazeDeg) * DEG2RAD;
+        const sign = state.gazeDeg >= 0 ? 1 : -1;
+        state.probeRay = {
+          sign,
+          data: traceBackwardGeodesic(alphaAbs, true)
+        };
+      }
+
+      function lookupLUT(alphaAbs) {
+        const clamped = Math.max(0.0, Math.min(Math.PI, alphaAbs));
+        const idxFloat = (clamped / Math.PI) * 360.0;
+        const i0 = Math.floor(idxFloat);
+        const i1 = Math.min(360, i0 + 1);
+        const f = idxFloat - i0;
+        const d0 = state.lut[i0];
+        const d1 = state.lut[i1];
+        if (!d0) return traceBackwardGeodesic(clamped, false);
+        return f < 0.5 ? d0 : d1;
+      }
+
+      function evalRadiusAtPhi(rayEntry, phiTarget) {
+        if (!rayEntry || !rayEntry.rSamples || rayEntry.rSamples.length === 0) return Infinity;
+        if (phiTarget > rayEntry.phiEnd) return Infinity;
+        const idx = phiTarget / rayEntry.phiStep;
+        const i0 = Math.floor(idx);
+        if (i0 < 0) return rayEntry.rSamples[0];
+        if (i0 >= rayEntry.rSamples.length - 1) return rayEntry.rSamples[rayEntry.rSamples.length - 1];
+        const f = idx - i0;
+        return rayEntry.rSamples[i0] * (1.0 - f) + rayEntry.rSamples[i0 + 1] * f;
+      }
+
+      // ==========================================================================
+      // 3. 控件绑定与实时物理量指标更新
+      // ==========================================================================
+      const presetContainer = document.getElementById('presetContainer');
+      const slRobs = document.getElementById('slRobs');
+      const slTilt = document.getElementById('slTilt');
+      const slGaze = document.getElementById('slGaze');
+      const slRayCount = document.getElementById('slRayCount');
+
+      const valRobs = document.getElementById('valRobs');
+      const valTilt = document.getElementById('valTilt');
+      const valGaze = document.getElementById('valGaze');
+      const valRayCount = document.getElementById('valRayCount');
+      const rObsBadge = document.getElementById('rObsBadge');
+
+      const topDownStatus = document.getElementById('topDownStatus');
+      const visorCaption = document.getElementById('visorCaption');
+      const metricsGrid = document.getElementById('metricsGrid');
+
+      const chart1Note = document.getElementById('chart1Note');
+      const chart1SkyPct = document.getElementById('chart1SkyPct');
+      const chart2Note = document.getElementById('chart2Note');
+      const chart3Note = document.getElementById('chart3Note');
+      const chart3Tau = document.getElementById('chart3Tau');
+
+      const topDownCanvas = document.getElementById('topDownCanvas');
+      const visorCanvas = document.getElementById('visorCanvas');
+      const chart1Canvas = document.getElementById('chart1Canvas');
+      const chart2Canvas = document.getElementById('chart2Canvas');
+      const chart3Canvas = document.getElementById('chart3Canvas');
+
+      function buildPresetsUI() {
+        presetContainer.innerHTML = PRESETS.map((p) => `
+          <button type="button" class="preset-btn ${state.preset === p.id ? 'active' : ''}" data-preset="${p.id}">
+            <div>
+              <div class="preset-name">${p.name}</div>
+              <div class="preset-desc mono">${p.desc}</div>
+            </div>
+            <span class="preset-tag mono">${p.tag}</span>
+          </button>
+        `).join('');
+
+        presetContainer.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS.find((item) => item.id === btn.dataset.preset);
+            if (!p) return;
+            state.preset = p.id;
+            state.rObs = p.rObs;
+            state.diskTiltDeg = p.diskTiltDeg;
+            state.gazeDeg = p.gazeDeg;
+
+            slRobs.value = p.rObs.toFixed(2);
+            slTilt.value = p.diskTiltDeg.toFixed(1);
+            slGaze.value = p.gazeDeg.toFixed(1);
+
+            syncSlidersText();
+            buildPresetsUI();
+            rebuildRayTracingCache();
+            renderAll();
+          });
+        });
+      }
+
+      function syncSlidersText() {
+        valRobs.textContent = `${state.rObs.toFixed(2)} M`;
+        valTilt.textContent = `${state.diskTiltDeg.toFixed(1)}°`;
+        valGaze.textContent = `${state.gazeDeg >= 0 ? '+' : ''}${state.gazeDeg.toFixed(1)}°`;
+        valRayCount.textContent = `${state.rayCount} 束`;
+        rObsBadge.textContent = `r_obs = ${state.rObs.toFixed(2)} M`;
+      }
+
+      function updateTelemetryMetrics() {
+        const r = state.rObs;
+        const aShRad = computeShadowAngleRad(r);
+        const aShDeg = aShRad * RAD2DEG;
+        const skyFraction = (1.0 - Math.cos(aShRad)) * 0.5;
+        const dilation = Math.sqrt(Math.max(0.001, 1.0 - Rs / r));
+        const blueshift = 1.0 / dilation;
+
+        // 统计向前方看 (α < 90°) 时，有多少角度带宽的光线实际上来自宇航员身后 (cos φ_∞ > 0)
+        let wrapCount = 0;
+        let forwardTotal = 0;
+        state.lut.forEach((entry) => {
+          if (entry.alpha <= Math.PI * 0.5) {
+            forwardTotal++;
+            if (entry.isWrapRear) wrapCount++;
+          }
+        });
+        const wrapBandDeg = (wrapCount / Math.max(1, forwardTotal)) * 90.0;
+
+        const pData = state.probeRay ? state.probeRay.data : null;
+        let probeOriginStr = '前方星空';
+        let probeDeflStr = '0.0°';
+        if (pData) {
+          probeDeflStr = `${(pData.deflectionRad * RAD2DEG).toFixed(1)}°`;
+          if (pData.captured) probeOriginStr = '黑洞阴影 (掉入视界)';
+          else if (pData.isRearBeacon) probeOriginStr = '正后方信标 (后脑勺!)';
+          else if (pData.isWrapRear) probeOriginStr = '身后星空绕前倒灌!';
+          else if (pData.comesFromRearSky) probeOriginStr = '侧后方星空';
+        }
+
+        if (r < Rph) {
+          topDownStatus.className = 'status-pill abyss';
+          topDownStatus.textContent = `光子球内侧 (r < 3M)：阴影占全天 ${(skyFraction * 100).toFixed(1)}%`;
+        } else if (r <= 3.35) {
+          topDownStatus.className = 'status-pill wrap';
+          topDownStatus.textContent = `光子球层强绕射：向前看可见身后星空与后脑勺`;
+        } else {
+          topDownStatus.className = 'status-pill';
+          topDownStatus.textContent = `可直接在图中拖动宇航员或点击调整探测视线 α`;
+        }
+
+        metricsGrid.innerHTML = `
+          <div class="metric-cell">
+            <div class="metric-k">黑洞阴影角半径 <i class="math-i">&alpha;</i><sub>sh</sub></div>
+            <div class="metric-v mono" style="color:var(--c-coral);">${aShDeg.toFixed(2)}°</div>
+            <div class="metric-sub mono">吞噬全天 ${(skyFraction * 100).toFixed(1)}% 立体角</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-k">探测视线 <i class="math-i">&alpha;</i> = ${state.gazeDeg.toFixed(1)}&deg;</div>
+            <div class="metric-v mono" style="color:var(--c-emerald);">&Delta;&phi; = ${probeDeflStr}</div>
+            <div class="metric-sub mono" style="color:${pData && pData.isWrapRear ? 'var(--c-magenta)' : 'var(--text-secondary)'};">${probeOriginStr}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-k">外部星光引力蓝移 1+<i class="math-i">z</i></div>
+            <div class="metric-v mono" style="color:var(--c-cyan);">${blueshift.toFixed(3)}&times;</div>
+            <div class="metric-sub mono">局部时钟 d&tau;/dt = ${dilation.toFixed(3)}</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-k">前视绕后倒灌角带宽</div>
+            <div class="metric-v mono" style="color:var(--c-magenta);">${wrapBandDeg.toFixed(2)}°</div>
+            <div class="metric-sub mono">朝前看却接收背后光线的角宽</div>
+          </div>
+        `;
+
+        chart1Note.textContent = `α_sh = ${aShDeg.toFixed(1)}°`;
+        chart1SkyPct.textContent = `占全天 ${(skyFraction * 100).toFixed(1)}%`;
+        chart2Note.textContent = `|Δφ(${state.gazeDeg.toFixed(0)}°)| = ${probeDeflStr}`;
+        chart3Note.textContent = `1+z = ${blueshift.toFixed(3)}`;
+        chart3Tau.textContent = `dτ/dt = ${dilation.toFixed(3)}`;
+      }
+
+      // ==========================================================================
+      // 4. Canvas 高分屏自适应与基础绘图原语
+      // ==========================================================================
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      // ==========================================================================
+      // 5. 左视口渲染：俯视弯曲时空与逆向光路追迹图
+      // ==========================================================================
+      function getTopDownTransform(w, h) {
+        const halfSpanM = Math.max(13.5, state.rObs * 1.38);
+        const scale = Math.min(w, h) / (2.0 * halfSpanM);
+        // 让黑洞略偏左，为右侧宇航员与背后信标留出宽裕空间
+        const cx = w * 0.43;
+        const cy = h * 0.5;
+        return {
+          scale,
+          cx,
+          cy,
+          toSx: (wx) => cx + wx * scale,
+          toSy: (wy) => cy - wy * scale,
+          toWx: (sx) => (sx - cx) / scale,
+          toWy: (sy) => (cy - sy) / scale
+        };
+      }
+
+      function renderTopDownViewport() {
+        const { ctx, w, h } = setupHiDPICanvas(topDownCanvas);
+        const tf = getTopDownTransform(w, h);
+
+        // 1. 深空背景
+        const bg = ctx.createRadialGradient(tf.cx, tf.cy, 10, tf.cx, tf.cy, Math.max(w, h) * 0.8);
+        bg.addColorStop(0, '#0b1326');
+        bg.addColorStop(1, '#03060d');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. 坐标参考圆环 (2M, 3M, 6M, 18M)
+        ctx.save();
+        if (state.showDisk) {
+          // 赤道吸积盘径向区域阴影环 (6M ~ 18M)
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.06)';
+          ctx.beginPath();
+          ctx.arc(tf.cx, tf.cy, RdiskOut * tf.scale, 0, TWO_PI);
+          ctx.arc(tf.cx, tf.cy, Risco * tf.scale, 0, TWO_PI, true);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+          ctx.setLineDash([4, 4]);
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.arc(tf.cx, tf.cy, RdiskOut * tf.scale, 0, TWO_PI);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(tf.cx, tf.cy, Risco * tf.scale, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // 光子球层 r = 3M (青色虚线)
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.setLineDash([4, 3]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(tf.cx, tf.cy, Rph * tf.scale, 0, TWO_PI);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 光轴中心线
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, tf.cy);
+        ctx.lineTo(w, tf.cy);
+        ctx.stroke();
+        ctx.restore();
+
+        // 3. 绘制所有逆向追迹光束 (从宇航员目镜出发)
+        const pulseT = (state.animPhase * 0.55) % 1.0;
+        state.fanRays.forEach((item) => {
+          const d = item.data;
+          if (!d || !d.pts || d.pts.length < 2) return;
+
+          let strokeColor = 'rgba(56, 189, 248, 0.34)'; // 前方星空
+          let lw = 1.25;
+          if (d.captured) {
+            strokeColor = 'rgba(251, 113, 133, 0.26)'; // 被视界吞噬
+            lw = 1.1;
+          } else if (d.isWrapRear) {
+            strokeColor = 'rgba(232, 121, 249, 0.82)'; // 身后星空绕前倒灌！
+            lw = 1.85;
+          } else if (d.comesFromRearSky) {
+            strokeColor = 'rgba(232, 121, 249, 0.36)';
+          }
+
+          ctx.save();
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          d.pts.forEach((pt, idx) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y * item.sign);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+
+          // 光子波包流动点（注意：实际光子传播方向是从远方/吸积盘飞入宇航员眼睛，即沿逆向路径反向流动！）
+          if (d.isWrapRear) {
+            const revIdx = Math.max(0, Math.min(d.pts.length - 1, Math.floor((1.0 - pulseT) * d.pts.length)));
+            const pPt = d.pts[revIdx];
+            ctx.fillStyle = '#f0abfc';
+            ctx.beginPath();
+            ctx.arc(tf.toSx(pPt.x), tf.toSy(pPt.y * item.sign), 2.3, 0, TWO_PI);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 4. 高亮渲染当前探测视线 α (翡翠绿 #34d399)
+        if (state.probeRay && state.probeRay.data && state.probeRay.data.pts) {
+          const pr = state.probeRay.data;
+          const sgn = state.probeRay.sign;
+
+          // 平直时空无引力直线对照
+          if (state.showFlatRef) {
+            const aRad = Math.abs(state.gazeDeg) * DEG2RAD;
+            const dx = -Math.cos(aRad);
+            const dy = Math.sin(aRad) * sgn;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.6)';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(tf.toSx(state.rObs), tf.toSy(0));
+            ctx.lineTo(tf.toSx(state.rObs + dx * 22), tf.toSy(dy * 22));
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.strokeStyle = '#34d399';
+          ctx.shadowColor = 'rgba(52, 211, 153, 0.65)';
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 2.7;
+          ctx.beginPath();
+          pr.pts.forEach((pt, idx) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y * sgn);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 5. 史瓦西黑洞视界本体 (r = 2M)
+        const rsPx = Rs * tf.scale;
+        ctx.save();
+        const halo = ctx.createRadialGradient(tf.cx, tf.cy, rsPx * 0.9, tf.cx, tf.cy, rsPx * 1.9);
+        halo.addColorStop(0, 'rgba(245, 158, 11, 0.7)');
+        halo.addColorStop(0.45, 'rgba(245, 158, 11, 0.18)');
+        halo.addColorStop(1, 'rgba(3, 6, 13, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(tf.cx, tf.cy, rsPx * 1.9, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(tf.cx, tf.cy, rsPx, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.font = '600 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#38bdf8';
+        ctx.textAlign = 'center';
+        ctx.fillText('r_ph = 3M', tf.cx, tf.cy - Rph * tf.scale - 5);
+        ctx.restore();
+
+        // 6. 宇航员观测者图标 (可拖动) 与正后方“后脑勺/背后信标”
+        const obsSx = tf.toSx(state.rObs);
+        const obsSy = tf.cy;
+
+        // 宇航员背后信标 (位于观测者正后方 r = r_obs + 4.5M 处)
+        const beaconWx = state.rObs + 4.2;
+        const bSx = tf.toSx(beaconWx);
+        if (bSx < w - 18) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.45)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(obsSx + 10, obsSy);
+          ctx.lineTo(bSx, obsSy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#e879f9';
+          ctx.beginPath();
+          ctx.arc(bSx, obsSy, 5.5, 0, TWO_PI);
+          ctx.fill();
+
+          ctx.font = '700 9.5px ui-monospace, monospace';
+          ctx.fillStyle = '#f0abfc';
+          ctx.textAlign = 'center';
+          ctx.fillText('背后/后脑勺信标', bSx, obsSy - 10);
+          ctx.restore();
+        }
+
+        // 宇航员头盔与朝向黑洞的视线指示
+        ctx.save();
+        const astGlow = ctx.createRadialGradient(obsSx, obsSy, 2, obsSx, obsSy, 20);
+        astGlow.addColorStop(0, 'rgba(56, 189, 248, 0.65)');
+        astGlow.addColorStop(1, 'rgba(3, 6, 13, 0)');
+        ctx.fillStyle = astGlow;
+        ctx.beginPath();
+        ctx.arc(obsSx, obsSy, 20, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(obsSx, obsSy, 7.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        // 金色面罩朝向左侧黑洞 (-x)
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath();
+        ctx.arc(obsSx - 2.5, obsSy, 4.2, Math.PI * 0.55, Math.PI * 1.45);
+        ctx.fill();
+
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        ctx.fillText(`宇航员 (${state.rObs.toFixed(2)}M)`, obsSx, obsSy + 20);
+        ctx.font = '600 9px ui-monospace, monospace';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('← 前方', obsSx - 22, obsSy - 11);
+        ctx.fillStyle = '#e879f9';
+        ctx.fillText('身后 →', obsSx + 24, obsSy - 11);
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 6. 右视口渲染：宇航员第一人称目镜视野 (3D 吸积盘镜头 & 360° 全景条带)
+      // ==========================================================================
+
+      /**
+       * 计算单条视线 (alpha, psi) 命中的 RGB 颜色:
+       * - 命中事件视界 -> 纯黑阴影 (#000000)
+       * - 命中赤道吸积盘 (r ∈ [6M, 18M]) -> 相对论黑体辐射 + 多普勒左右非对称增亮
+       * - 逃逸至天球 -> 扭曲星野 + 前方青色经纬网格 / 身后洋红经纬网格 + 背后信标环
+       */
+      function shadeAstronautPixel(alpha, psi) {
+        const entry = lookupLUT(alpha);
+        if (!entry) return [3, 6, 13];
+
+        const tiltRad = state.diskTiltDeg * DEG2RAD;
+        const sinPsi = Math.sin(psi);
+        const cosPsi = Math.cos(psi);
+
+        // 1. 检验赤道吸积盘交点 (φ_k = φ_base + kπ)
+        let diskR = 0.0;
+        let diskG = 0.0;
+        let diskB = 0.0;
+        let diskAlpha = 0.0;
+
+        if (state.showDisk) {
+          // 平面方程: sin(φ) * sin(ψ) * cos(ι) + cos(φ) * sin(ι) = 0
+          let phiBase = Math.atan2(-Math.sin(tiltRad), Math.cos(tiltRad) * sinPsi);
+          if (phiBase < 0.0) phiBase += Math.PI;
+
+          for (let order = 0; order < 3; order++) {
+            const phiCross = phiBase + order * Math.PI;
+            if (phiCross >= entry.phiEnd) break;
+
+            const rHit = evalRadiusAtPhi(entry, phiCross);
+            if (rHit >= Risco && rHit <= RdiskOut) {
+              const radialNorm = (rHit - Risco) / (RdiskOut - Risco); // 0 (内缘最热) -> 1 (外缘较冷)
+              // 同心环纹结构
+              const rings = 0.72 + 0.28 * Math.sin(rHit * 4.2 + order * 1.3 + state.animPhase * 1.8);
+              const baseIntensity = Math.pow(1.0 - radialNorm, 1.35) * rings * (order === 0 ? 1.0 : (order === 1 ? 0.88 : 0.65));
+
+              // 相对论多普勒 beaming: 盘面逆时针旋转，左侧 (cosPsi < 0) 朝观测者飞来，显著增亮蓝移；右侧红移变暗
+              const dopplerFactor = state.useBlueshift ? Math.max(0.32, 1.0 - 0.56 * cosPsi * Math.sqrt(Risco / rHit)) : 1.0;
+              const lum = Math.min(1.45, baseIntensity * dopplerFactor);
+
+              // 温度色带：高温内缘白金 -> 琥珀橙 -> 深红外缘
+              const cr = Math.min(255, Math.round(255 * Math.min(1.0, lum * 1.25)));
+              const cg = Math.min(255, Math.round((215 - radialNorm * 125) * lum));
+              const cb = Math.min(255, Math.round((165 - radialNorm * 150) * Math.pow(lum, 1.45)));
+
+              const layerOpacity = Math.min(0.95, 0.85 * baseIntensity + 0.18);
+              const remain = 1.0 - diskAlpha;
+              diskR += cr * layerOpacity * remain;
+              diskG += cg * layerOpacity * remain;
+              diskB += cb * layerOpacity * remain;
+              diskAlpha += layerOpacity * remain;
+              if (diskAlpha > 0.96) break;
+            }
+          }
+        }
+
+        // 2. 若光线最终坠入事件视界，视界本身为绝对纯黑，前面叠加任何吸积盘辉光
+        if (entry.captured) {
+          return [Math.round(diskR), Math.round(diskG), Math.round(diskB)];
+        }
+
+        // 3. 逃逸至天球：计算渐近出射 3D 方向 d_inf = (sin φ_∞ cos ψ, sin φ_∞ sin ψ, cos φ_∞)
+        const phiInf = entry.phiEnd;
+        const sinP = Math.sin(phiInf);
+        const cosP = Math.cos(phiInf);
+        const dx = sinP * cosPsi;
+        const dy = sinP * sinPsi;
+        const dz = cosP; // dz > 0 表示光线来自宇航员身后的天球半球！
+
+        let skyR = 4.0;
+        let skyG = 8.0;
+        let skyB = 18.0;
+
+        // 4. 天球经纬网格：前方半球 (dz <= 0) 为青蓝色网格；身后半球 (dz > 0) 为洋红/金色网格！
+        if (state.showSkyGrid) {
+          const thetaCel = Math.acos(Math.max(-1.0, Math.min(1.0, dz)));
+          const lonCel = Math.atan2(dy, dx);
+          const latLines = Math.abs(Math.sin(thetaCel * 6.0)) < 0.055;
+          const lonLines = Math.abs(Math.sin(lonCel * 6.0)) < 0.055;
+
+          if (latLines || lonLines) {
+            if (dz > 0.0) {
+              // 身后星空经纬线 (洋红/品红，直观标识“身后景色绕到前方”)
+              skyR += 155;
+              skyG += 45;
+              skyB += 175;
+            } else {
+              // 前方星空经纬线 (青蓝色)
+              skyR += 28;
+              skyG += 105;
+              skyB += 155;
+            }
+          } else if (dz > 0.0) {
+            // 身后星空微弱洋红背景光晕，便于一眼区分“前方星空”与“绕前倒灌的身后星空”
+            skyR += 18 * dz;
+            skyG += 5 * dz;
+            skyB += 24 * dz;
+          }
+        }
+
+        // 5. 正后方“后脑勺/背后信标”高亮光环 (dz > 0.985 且光线已绕黑洞偏折超过 90°)
+        if (dz > 0.984 && phiInf > Math.PI * 0.8) {
+          const beaconGlow = Math.pow((dz - 0.984) / 0.016, 1.4);
+          skyR += 245 * beaconGlow;
+          skyG += 115 * beaconGlow;
+          skyB += 255 * beaconGlow;
+        }
+
+        // 6. 爱因斯坦环区域恒星增亮 & 引力蓝移色调偏移
+        if (state.useBlueshift && state.rObs < 5.0) {
+          const blueBoost = Math.min(1.6, 1.0 + (5.0 - state.rObs) * 0.16);
+          skyB = Math.min(255, skyB * blueBoost + 10);
+          skyG = Math.min(255, skyG * (1.0 + (blueBoost - 1.0) * 0.45));
+        }
+
+        const outR = Math.min(255, Math.round(diskR + skyR * (1.0 - diskAlpha)));
+        const outG = Math.min(255, Math.round(diskG + skyG * (1.0 - diskAlpha)));
+        const outB = Math.min(255, Math.round(diskB + skyB * (1.0 - diskAlpha)));
+        return [outR, outG, outB];
+      }
+
+      /**
+       * 子模式 A：渲染 3D 黑洞与吸积盘第一人称前视镜头 (140° 广角 FOV)
+       */
+      function renderVisor3DView(ctx, w, h) {
+        const fovMaxRad = 72.0 * DEG2RAD; // 半视场 72° (全视场 144° 超广角头盔目镜)
+        const halfMin = Math.min(w, h) * 0.48;
+        const cx = w * 0.5;
+        const cy = h * 0.5;
+
+        // 使用自适应网格采样 + 平滑填充，保证 60 FPS 流畅交互
+        const stepPx = 3;
+        const cols = Math.ceil(w / stepPx);
+        const rows = Math.ceil(h / stepPx);
+
+        ctx.fillStyle = '#03060d';
+        ctx.fillRect(0, 0, w, h);
+
+        for (let ix = 0; ix < cols; ix++) {
+          const px = ix * stepPx + stepPx * 0.5;
+          const dx = px - cx;
+          for (let iy = 0; iy < rows; iy++) {
+            const py = iy * stepPx + stepPx * 0.5;
+            const dy = cy - py; // 屏幕向上为 +y
+            const rPix = Math.hypot(dx, dy);
+            const alpha = (rPix / halfMin) * fovMaxRad;
+            if (alpha > Math.PI) continue;
+
+            const psi = Math.atan2(dy, dx);
+            const [rCol, gCol, bCol] = shadeAstronautPixel(alpha, psi);
+            ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+            ctx.fillRect(ix * stepPx, iy * stepPx, stepPx + 0.5, stepPx + 0.5);
+          }
+        }
+
+        // 叠加映射后的 3D 天球恒星点阵
+        const aShRad = computeShadowAngleRad(state.rObs);
+        state.stars3D.forEach((st) => {
+          // 跳过被阴影吞噬的方向
+          const thetaStar = Math.acos(Math.max(-1.0, Math.min(1.0, st.z)));
+          const psiStar = Math.atan2(st.y, st.x);
+
+          // 寻找主像 α ∈ [aShRad, fovMaxRad] 使得 φ_∞(α) ≈ thetaStar
+          // 利用 LUT 快速二分/线性扫描匹配主像
+          const startIdx = Math.max(0, Math.floor((aShRad / Math.PI) * 360));
+          const endIdx = Math.min(360, Math.ceil((fovMaxRad / Math.PI) * 360));
+          for (let i = startIdx; i < endIdx; i++) {
+            const e0 = state.lut[i];
+            const e1 = state.lut[i + 1];
+            if (!e0 || !e1 || e0.captured || e1.captured) continue;
+            const p0 = e0.phiEnd % TWO_PI;
+            const p1 = e1.phiEnd % TWO_PI;
+            if ((p0 - thetaStar) * (p1 - thetaStar) <= 0 && Math.abs(p0 - p1) < 1.0) {
+              const frac = Math.abs(thetaStar - p0) / Math.max(1e-6, Math.abs(p1 - p0));
+              const alphaHit = e0.alpha + frac * (e1.alpha - e0.alpha);
+              const rScreen = (alphaHit / fovMaxRad) * halfMin;
+              const sx = cx + rScreen * Math.cos(psiStar);
+              const sy = cy - rScreen * Math.sin(psiStar);
+
+              ctx.fillStyle = st.z > 0 ? '#f5d0fe' : (state.useBlueshift && state.rObs < 4.5 ? '#bae6fd' : '#f8fafc');
+              ctx.beginPath();
+              ctx.arc(sx, sy, st.mag, 0, TWO_PI);
+              ctx.fill();
+              break;
+            }
+          }
+        });
+
+        // 叠加平直时空 (无引力) 黑洞视张角对照虚线圈
+        if (state.showFlatRef) {
+          const flatRad = computeFlatAngleRad(state.rObs);
+          if (flatRad < fovMaxRad) {
+            const flatPx = (flatRad / fovMaxRad) * halfMin;
+            ctx.save();
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.72)';
+            ctx.setLineDash([5, 4]);
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(cx, cy, flatPx, 0, TWO_PI);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '600 9.5px ui-monospace, monospace';
+            ctx.fillStyle = '#c4b5fd';
+            ctx.textAlign = 'center';
+            ctx.fillText(`平直时空视半径 ${(flatRad * RAD2DEG).toFixed(1)}°`, cx, cy - flatPx - 5);
+            ctx.restore();
+          }
+        }
+
+        // 叠加头盔目镜视角刻度环 (30°, 60°, 90° 侧视边界) & 当前探测视线准星
+        ctx.save();
+        [30, 60, 90].forEach((deg) => {
+          const rad = deg * DEG2RAD;
+          if (rad <= fovMaxRad * 1.15) {
+            const rPx = (rad / fovMaxRad) * halfMin;
+            ctx.strokeStyle = deg === 90 ? 'rgba(232, 121, 249, 0.45)' : 'rgba(148, 163, 184, 0.22)';
+            ctx.setLineDash(deg === 90 ? [4, 3] : [2, 4]);
+            ctx.lineWidth = deg === 90 ? 1.4 : 1.0;
+            ctx.beginPath();
+            ctx.arc(cx, cy, rPx, 0, TWO_PI);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.font = '600 9px ui-monospace, monospace';
+            ctx.fillStyle = deg === 90 ? '#e879f9' : '#64748b';
+            ctx.textAlign = 'left';
+            ctx.fillText(deg === 90 ? '90° 侧视界限' : `${deg}°`, cx + rPx * 0.71, cy + rPx * 0.71);
+          }
+        });
+
+        // 当前探测视线 α 绿色准星
+        const gAbs = Math.abs(state.gazeDeg) * DEG2RAD;
+        if (gAbs <= fovMaxRad * 1.1) {
+          const gPx = (gAbs / fovMaxRad) * halfMin;
+          const psiProbe = state.gazeDeg >= 0 ? 0.0 : Math.PI;
+          const gx = cx + gPx * Math.cos(psiProbe);
+          const gy = cy;
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(gx, gy, 7, 0, TWO_PI);
+          ctx.moveTo(gx - 11, gy);
+          ctx.lineTo(gx + 11, gy);
+          ctx.moveTo(gx, gy - 11);
+          ctx.lineTo(gx, gy + 11);
+          ctx.stroke();
+        }
+
+        // 顶部状态提示条
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.84)';
+        drawRoundRect(ctx, 10, 10, w - 20, 26, 7);
+        ctx.fill();
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillStyle = '#f8fafc';
+        ctx.textAlign = 'center';
+        const shDeg = aShRad * RAD2DEG;
+        ctx.fillText(
+          shDeg >= 90
+            ? `警告：阴影张角 ${shDeg.toFixed(1)}° > 90°！前方已无星空，全宇宙缩进背后光锥`
+            : `前视目镜 (FOV 144°) · 阴影半径 ${shDeg.toFixed(1)}° · 紧贴阴影外缘的洋红光环即“身后星空”`,
+          cx, 27
+        );
+        ctx.restore();
+      }
+
+      /**
+       * 子模式 B：渲染 360° 全景视野展开条带图 α ∈ [-180°, +180°]
+       */
+      function renderVisorPanoView(ctx, w, h) {
+        const pad = { top: 34, right: 16, bottom: 34, left: 16 };
+        const stripW = w - pad.left - pad.right;
+        const stripH = h - pad.top - pad.bottom;
+
+        ctx.fillStyle = '#03060d';
+        ctx.fillRect(0, 0, w, h);
+
+        // 水平轴映射 α ∈ [-180°, +180°], 竖直轴映射俯仰 ψ_el ∈ [-55°, +55°]
+        const cols = Math.min(240, Math.floor(stripW / 2));
+        const rows = Math.min(110, Math.floor(stripH / 2));
+        const cw = stripW / cols;
+        const ch = stripH / rows;
+
+        for (let ix = 0; ix < cols; ix++) {
+          const uX = (ix + 0.5) / cols; // 0 -> 1
+          const alphaSigned = (uX * 2.0 - 1.0) * Math.PI; // -π -> +π
+          for (let iy = 0; iy < rows; iy++) {
+            const uY = (iy + 0.5) / rows;
+            const elev = (0.5 - uY) * (110.0 * DEG2RAD);
+
+            // 球面三角合成总角距离 α_total 与方位 psi
+            const cosTotal = Math.cos(alphaSigned) * Math.cos(elev);
+            const alphaTot = Math.acos(Math.max(-1.0, Math.min(1.0, cosTotal)));
+            const psi = Math.atan2(Math.sin(elev), Math.sin(alphaSigned) * Math.cos(elev));
+
+            const [rCol, gCol, bCol] = shadeAstronautPixel(alphaTot, psi);
+            ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+            ctx.fillRect(pad.left + ix * cw, pad.top + iy * ch, cw + 0.6, ch + 0.6);
+          }
+        }
+
+        // 标注关键视野分区边界 (-180°, -90°, 0°, +90°, +180°)
+        ctx.save();
+        const marks = [
+          { deg: -180, label: '-180° 正后方', col: '#e879f9' },
+          { deg: -90, label: '-90° 正左侧', col: '#94a3b8' },
+          { deg: 0, label: '0° 正前方(黑洞中心)', col: '#fb7185' },
+          { deg: 90, label: '+90° 正右侧', col: '#94a3b8' },
+          { deg: 180, label: '+180° 正后方', col: '#e879f9' }
+        ];
+
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        marks.forEach((m) => {
+          const sx = pad.left + ((m.deg + 180.0) / 360.0) * stripW;
+          ctx.strokeStyle = m.col;
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(sx, pad.top);
+          ctx.lineTo(sx, pad.top + stripH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = m.col;
+          ctx.textAlign = m.deg === -180 ? 'left' : (m.deg === 180 ? 'right' : 'center');
+          ctx.fillText(m.label, sx, pad.top + stripH + 15);
+        });
+
+        // 标注探测视线 α 绿色指示线
+        const probeSx = pad.left + ((state.gazeDeg + 180.0) / 360.0) * stripW;
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(probeSx, pad.top - 4);
+        ctx.lineTo(probeSx, pad.top + stripH + 4);
+        ctx.stroke();
+
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'center';
+        ctx.fillText(`探测角 α = ${state.gazeDeg.toFixed(1)}°`, probeSx, pad.top - 10);
+        ctx.restore();
+      }
+
+      function renderVisorViewport() {
+        const { ctx, w, h } = setupHiDPICanvas(visorCanvas);
+        if (state.visorMode === '3d') {
+          renderVisor3DView(ctx, w, h);
+        } else {
+          renderVisorPanoView(ctx, w, h);
+        }
+      }
+
+      // ==========================================================================
+      // 7. 底部三联同步遥测图表渲染
+      // ==========================================================================
+      function drawChartAxes(ctx, pad, plotW, plotH, xMin, xMax, yMin, yMax, yTicks = 3) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+
+        for (let i = 0; i <= yTicks; i++) {
+          const frac = i / yTicks;
+          const py = pad.top + plotH - frac * plotH;
+          const val = yMin + frac * (yMax - yMin);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(0), pad.left - 5, py + 3);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${xMin.toFixed(0)}`, pad.left + 8, pad.top + plotH + 14);
+        ctx.fillText(`${((xMin + xMax) * 0.5).toFixed(0)}`, pad.left + plotW * 0.5, pad.top + plotH + 14);
+        ctx.fillText(`${xMax.toFixed(0)}`, pad.left + plotW - 8, pad.top + plotH + 14);
+        ctx.restore();
+      }
+
+      function renderBottomCharts() {
+        // ---- Chart 1: 黑洞阴影角半径 α_sh(r_obs) vs 平直时空视张角 ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart1Canvas);
+          const pad = { top: 15, right: 14, bottom: 23, left: 38 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#03060d';
+          ctx.fillRect(0, 0, w, h);
+
+          const rMin = 2.02;
+          const rMax = 20.0;
+          const toX = (r) => pad.left + ((r - rMin) / (rMax - rMin)) * plotW;
+          const toY = (deg) => pad.top + plotH - (deg / 180.0) * plotH;
+
+          drawChartAxes(ctx, pad, plotW, plotH, 2, 20, 0, 180, 3);
+
+          // 90° 半天球阈值虚线 & r = 3M 光子球垂直线
+          ctx.save();
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.45)';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, toY(90));
+          ctx.lineTo(pad.left + plotW, toY(90));
+          ctx.moveTo(toX(3.0), pad.top);
+          ctx.lineTo(toX(3.0), pad.top + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 平直时空对照曲线
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.72)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const rv = rMin + (i / 100) * (rMax - rMin);
+            const deg = computeFlatAngleRad(rv) * RAD2DEG;
+            const px = toX(rv);
+            const py = toY(deg);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // GR 精确阴影张角曲线
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const rv = rMin + (i / 120) * (rMax - rMin);
+            const deg = computeShadowAngleRad(rv) * RAD2DEG;
+            const px = toX(rv);
+            const py = toY(deg);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // 当前 r_obs 红点
+          const curDeg = computeShadowAngleRad(state.rObs) * RAD2DEG;
+          ctx.fillStyle = '#fb7185';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(toX(state.rObs), toY(curDeg), 4.5, 0, TWO_PI);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---- Chart 2: 光线总偏折角 |Δφ(α)| 随视线角 α 分布 ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart2Canvas);
+          const pad = { top: 15, right: 14, bottom: 23, left: 38 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#03060d';
+          ctx.fillRect(0, 0, w, h);
+
+          const toX = (deg) => pad.left + (deg / 180.0) * plotW;
+          const toY = (deflDeg) => pad.top + plotH - (Math.min(420.0, deflDeg) / 420.0) * plotH;
+
+          drawChartAxes(ctx, pad, plotW, plotH, 0, 180, 0, 420, 3);
+
+          // 180° (绕前倒灌) 与 360° (后脑勺自成像) 阈值线
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.45)';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, toY(180));
+          ctx.lineTo(pad.left + plotW, toY(180));
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.45)';
+          ctx.beginPath();
+          ctx.moveTo(pad.left, toY(360));
+          ctx.lineTo(pad.left + plotW, toY(360));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 阴影吞噬区半透明底色 [0, α_sh]
+          const aShDeg = computeShadowAngleRad(state.rObs) * RAD2DEG;
+          ctx.fillStyle = 'rgba(251, 113, 133, 0.12)';
+          ctx.fillRect(pad.left, pad.top, (aShDeg / 180.0) * plotW, plotH);
+
+          // 绘制偏折角曲线 (对 α > α_sh 的逃逸光线)
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 2.1;
+          ctx.beginPath();
+          let started = false;
+          state.lut.forEach((entry) => {
+            if (entry.captured) return;
+            const aDeg = entry.alpha * RAD2DEG;
+            const dDeg = entry.deflectionRad * RAD2DEG;
+            const px = toX(aDeg);
+            const py = toY(dDeg);
+            if (!started) {
+              ctx.moveTo(px, py);
+              started = true;
+            } else {
+              ctx.lineTo(px, py);
+            }
+          });
+          ctx.stroke();
+
+          // 当前探测角 α 位置竖线
+          const probeDeg = Math.abs(state.gazeDeg);
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(toX(probeDeg), pad.top);
+          ctx.lineTo(toX(probeDeg), pad.top + plotH);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---- Chart 3: 引力蓝移因子 1+z 与固有时流逝率 dτ/dt ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart3Canvas);
+          const pad = { top: 15, right: 14, bottom: 23, left: 38 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#03060d';
+          ctx.fillRect(0, 0, w, h);
+
+          const rMin = 2.08;
+          const rMax = 20.0;
+          const toX = (r) => pad.left + ((r - rMin) / (rMax - rMin)) * plotW;
+          const toY = (val) => pad.top + plotH - (Math.min(5.0, val) / 5.0) * plotH;
+
+          drawChartAxes(ctx, pad, plotW, plotH, 2, 20, 0, 5, 5);
+
+          ctx.save();
+          // 固有时流逝率 dτ/dt = √(1 - 2M/r) (青色)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          for (let i = 0; i <= 100; i++) {
+            const rv = rMin + (i / 100) * (rMax - rMin);
+            const dil = Math.sqrt(Math.max(0.0, 1.0 - Rs / rv));
+            const px = toX(rv);
+            const py = toY(dil);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // 引力蓝移因子 1+z = (1 - 2M/r)^(-1/2) (翡翠绿)
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const rv = rMin + (i / 120) * (rMax - rMin);
+            const dil = Math.sqrt(Math.max(0.01, 1.0 - Rs / rv));
+            const bs = 1.0 / dil;
+            const px = toX(rv);
+            const py = toY(bs);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // 当前 r_obs 蓝移标记点
+          const curDil = Math.sqrt(Math.max(0.001, 1.0 - Rs / state.rObs));
+          const curBs = 1.0 / curDil;
+          ctx.fillStyle = '#34d399';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(toX(state.rObs), toY(curBs), 4.5, 0, TWO_PI);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function renderAll() {
+        updateTelemetryMetrics();
+        renderTopDownViewport();
+        renderVisorViewport();
+        renderBottomCharts();
+      }
+
+      // ==========================================================================
+      // 8. 动画循环与鼠标/触摸画布直接拖拽交互
+      // ==========================================================================
+      function animateLoop(timestamp) {
+        try {
+          if (state.lastFrameTime === null) state.lastFrameTime = timestamp;
+          const rawDt = (timestamp - state.lastFrameTime) / 1000.0;
+          state.lastFrameTime = timestamp;
+          state.animPhase += Math.min(rawDt, 0.05);
+
+          renderTopDownViewport();
+          renderVisorViewport();
+        } catch (err) {
+          console.error('黑洞第一人称视野仿真异常:', err);
+        }
+        requestAnimationFrame(animateLoop);
+      }
+
+      slRobs.addEventListener('input', (e) => {
+        state.preset = 'custom';
+        state.rObs = parseFloat(e.target.value);
+        syncSlidersText();
+        buildPresetsUI();
+        rebuildRayTracingCache();
+        renderAll();
+      });
+
+      slTilt.addEventListener('input', (e) => {
+        state.preset = 'custom';
+        state.diskTiltDeg = parseFloat(e.target.value);
+        syncSlidersText();
+        buildPresetsUI();
+        renderAll();
+      });
+
+      slGaze.addEventListener('input', (e) => {
+        state.gazeDeg = parseFloat(e.target.value);
+        syncSlidersText();
+        updateProbeRay();
+        renderAll();
+      });
+
+      slRayCount.addEventListener('input', (e) => {
+        state.rayCount = parseInt(e.target.value, 10);
+        syncSlidersText();
+        rebuildRayTracingCache();
+        renderAll();
+      });
+
+      document.getElementById('tgDisk').addEventListener('change', (e) => { state.showDisk = e.target.checked; renderAll(); });
+      document.getElementById('tgSkyGrid').addEventListener('change', (e) => { state.showSkyGrid = e.target.checked; renderAll(); });
+      document.getElementById('tgBlueshift').addEventListener('change', (e) => { state.useBlueshift = e.target.checked; renderAll(); });
+      document.getElementById('tgFlatRef').addEventListener('change', (e) => { state.showFlatRef = e.target.checked; renderAll(); });
+
+      const tabVisor3D = document.getElementById('tabVisor3D');
+      const tabVisorPano = document.getElementById('tabVisorPano');
+
+      tabVisor3D.addEventListener('click', () => {
+        state.visorMode = '3d';
+        tabVisor3D.classList.add('active');
+        tabVisorPano.classList.remove('active');
+        visorCaption.textContent = '前视 140° 广角镜头：洋红网格为被黑洞掰弯到前方的“身后星空”，双拱环为黑洞背后的吸积盘';
+        renderVisorViewport();
+      });
+
+      tabVisorPano.addEventListener('click', () => {
+        state.visorMode = 'pano';
+        tabVisorPano.classList.add('active');
+        tabVisor3D.classList.remove('active');
+        visorCaption.textContent = '360° 全景视野条带图：横轴展开 [-180°, +180°] 全方位视野，直观呈现阴影膨胀与身后星空绕前倒灌区';
+        renderVisorViewport();
+      });
+
+      // 俯视时空画布交互：拖动宇航员改变 r_obs，或点击设定探测视线 α
+      let isDraggingAstronaut = false;
+
+      topDownCanvas.addEventListener('pointerdown', (e) => {
+        const rect = topDownCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const tf = getTopDownTransform(rect.width, rect.height);
+        const distAst = Math.hypot(sx - tf.toSx(state.rObs), sy - tf.cy);
+
+        if (distAst < 32) {
+          isDraggingAstronaut = true;
+        } else {
+          // 点击处设定探测视线 α
+          const wx = tf.toWx(sx);
+          const wy = tf.toWy(sy);
+          const dx = wx - state.rObs;
+          const dy = wy;
+          const angleFromNegX = Math.atan2(dy, -dx) * RAD2DEG;
+          state.gazeDeg = Math.max(-180.0, Math.min(180.0, angleFromNegX));
+          slGaze.value = state.gazeDeg.toFixed(1);
+          syncSlidersText();
+          updateProbeRay();
+          renderAll();
+        }
+        topDownCanvas.setPointerCapture(e.pointerId);
+      });
+
+      topDownCanvas.addEventListener('pointermove', (e) => {
+        if (!isDraggingAstronaut) return;
+        const rect = topDownCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const tf = getTopDownTransform(rect.width, rect.height);
+        const wx = tf.toWx(sx);
+
+        state.preset = 'custom';
+        state.rObs = Math.max(2.12, Math.min(20.0, wx));
+        slRobs.value = state.rObs.toFixed(2);
+        syncSlidersText();
+        buildPresetsUI();
+        rebuildRayTracingCache();
+        renderAll();
+      });
+
+      topDownCanvas.addEventListener('pointerup', (e) => {
+        isDraggingAstronaut = false;
+        topDownCanvas.releasePointerCapture(e.pointerId);
+      });
+
+      window.addEventListener('resize', () => {
+        renderAll();
+      });
+
+      window.onload = function () {
+        initCelestialStars();
+        buildPresetsUI();
+        syncSlidersText();
+        rebuildRayTracingCache();
+        renderAll();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

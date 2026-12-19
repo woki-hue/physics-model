@@ -1,0 +1,2945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>带电粒子在电磁场中的摆线漂移与“磁瓶”约束实验室</title>
+  <style>
+    /* ==========================================================================
+       1. 深空等离子体物理实验室视觉设计令牌
+       ========================================================================== */
+    :root {
+      --bg-void: #070b14;
+      --bg-panel: #0d1526;
+      --bg-panel-glass: rgba(13, 21, 38, 0.92);
+      --bg-sub: rgba(7, 12, 24, 0.88);
+      --border-dim: #1e2d4a;
+      --border-glow: rgba(0, 240, 255, 0.45);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --c-cyan: #00f0ff;      /* 磁场 B & 回旋运动 */
+      --c-amber: #ffb703;     /* 电场 E & 电势能 */
+      --c-coral: #ff4d6d;     /* 洛伦兹力 & 损失锥逃逸 */
+      --c-emerald: #00e676;   /* 引导中心 & 绝热不变量 & 稳定囚禁 */
+      --c-white: #f8fafc;     /* 瞬时速度矢量 */
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 16px 40px -12px rgba(2, 6, 23, 0.92);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(0, 240, 255, 0.1) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(255, 183, 3, 0.08) 0%, transparent 42%),
+        linear-gradient(180deg, #070b14 0%, #0a101f 60%, #0f172a 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-i {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    /* 数学分式与根式排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.85em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    .sqrt-box {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-inner {
+      border-top: 1px solid currentColor;
+      padding: 1px 3px 0;
+      margin-left: 1px;
+    }
+
+    /* ==========================================================================
+       2. 顶部实验室标题栏与核心公式徽章
+       ========================================================================== */
+    .topbar {
+      background: rgba(7, 11, 20, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 230, 118, 0.16));
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--c-cyan);
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.2);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.03rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--c-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-formulas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .hf-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 4px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hf-pill.highlight {
+      border-color: rgba(0, 240, 255, 0.42);
+      background: linear-gradient(145deg, #0d1526, #0e2538);
+    }
+
+    .hf-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hf-pill.highlight .hf-label {
+      color: var(--c-cyan);
+    }
+
+    .hf-math {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       3. 三区响应式桌面与移动端主布局
+       (左侧 355px 控制与公式栏 + 右侧主物理视口 & 底部三联同步遥测图)
+       ========================================================================== */
+    .workspace-shell {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: grid;
+      grid-template-columns: 356px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .workspace-shell {
+        padding: 10px 10px 22px;
+      }
+      .topbar-inner {
+        padding: 9px 12px;
+      }
+    }
+
+    .sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .main-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-panel-glass);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 8px var(--c-cyan);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. 模式切换标签、预设按钮、滑块、开关与解析公式卡片
+       ========================================================================== */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-sub);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      margin-bottom: 11px;
+    }
+
+    .mode-tab {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .mode-tab:hover {
+      color: #f8fafc;
+      background: rgba(30, 45, 74, 0.55);
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 230, 118, 0.12));
+      border-color: rgba(0, 240, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(0, 240, 255, 0.18);
+    }
+
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 11px;
+    }
+
+    .preset-btn {
+      width: 100%;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 7px 10px;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(0, 240, 255, 0.45);
+      color: #f8fafc;
+      background: rgba(19, 31, 56, 0.95);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), rgba(255, 183, 3, 0.08));
+      border-color: var(--c-cyan);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--c-cyan);
+    }
+
+    .preset-name {
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    .preset-desc {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+    }
+
+    .preset-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      background: rgba(0, 240, 255, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* 参数滑块网格 */
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 11px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    @media (max-width: 400px) {
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+      transition: opacity 0.2s ease;
+    }
+
+    .slider-card.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-size: 0.73rem;
+      gap: 4px;
+    }
+
+    .slider-label {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .slider-badge {
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      background: rgba(0, 240, 255, 0.1);
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e2d4a;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      border: 2px solid #070b14;
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.7);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    /* 控制按钮栏 */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 0.9fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .ctrl-btn {
+      min-height: 34px;
+      padding: 0 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: #0d1526;
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--c-cyan);
+      background: #15223d;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #00b4d8);
+      border-color: rgba(0, 240, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 240, 255, 0.22);
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 矢量与辅助图层开关 */
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .vec-tag {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .switch-pill {
+      position: relative;
+      width: 35px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .switch-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #1e2d4a;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 0.2s;
+    }
+
+    .switch-pill input:checked + .switch-track {
+      background: rgba(0, 240, 255, 0.24);
+      border-color: var(--c-cyan);
+    }
+
+    .switch-pill input:checked + .switch-track::after {
+      transform: translateX(17px);
+      background: var(--c-cyan);
+    }
+
+    /* 解析公式与数值推导卡片 */
+    .formula-box {
+      background: linear-gradient(160deg, rgba(7, 12, 24, 0.95), rgba(13, 27, 46, 0.9));
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      border-radius: var(--radius-md);
+      padding: 9px 11px;
+      margin-bottom: 9px;
+    }
+
+    .fb-section {
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .fb-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .fb-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fb-eq {
+      font-size: 0.8rem;
+      color: #f8fafc;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .fb-note {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .metric-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .metric-k {
+      font-size: 0.66rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-v {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    .metric-sub {
+      font-size: 0.63rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 中央主物理视口与底部三联同步图表
+       ========================================================================== */
+    .viewport-header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 230, 118, 0.45);
+      background: rgba(0, 230, 118, 0.14);
+      color: var(--c-emerald);
+    }
+
+    .status-pill.escaped {
+      border-color: rgba(255, 77, 109, 0.5);
+      background: rgba(255, 77, 109, 0.15);
+      color: var(--c-coral);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-dim);
+      background: #060a14;
+    }
+
+    #mainViewportCanvas {
+      display: block;
+      width: 100%;
+      height: 490px;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #mainViewportCanvas:active {
+      cursor: grabbing;
+    }
+
+    @media (max-width: 900px) {
+      #mainViewportCanvas {
+        height: 400px;
+      }
+    }
+
+    .viewport-toolbar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.71rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-dim);
+      background: #0d1526;
+      color: #cbd5e1;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover,
+    .mini-btn.active {
+      border-color: var(--c-cyan);
+      color: #ffffff;
+      background: rgba(0, 240, 255, 0.14);
+    }
+
+    /* 底部三联同步遥测图表网格 */
+    .bottom-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1280px) {
+      .bottom-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .bottom-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 215px;
+    }
+
+    .chart-foot {
+      margin-top: 6px;
+      font-size: 0.68rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部标题栏与电磁等离子体核心公式摘要 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M2 15 C 5 15, 6 6, 9 6 C 12 6, 13 15, 16 15 C 19 15, 20 6, 22 6" stroke="#00f0ff" stroke-width="2.1" />
+            <line x1="2" y1="18" x2="22" y2="18" stroke="#00e676" stroke-dasharray="3 2" stroke-width="1.5" />
+            <circle cx="9" cy="6" r="2" fill="#ffb703" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>带电粒子在电磁场中的摆线漂移与“磁瓶”约束实验室</span>
+            <span class="lab-badge">精确解析摆线推进器 · 3D 能量守恒 Boris 洛伦兹积分器</span>
+          </div>
+          <div class="brand-sub">
+            正交电磁场 E&times;B 引导中心漂移 · 磁镜反射与损失锥判据 · 绝热不变量磁矩 &mu; 验证
+          </div>
+        </div>
+      </div>
+
+      <div class="header-formulas">
+        <div class="hf-pill highlight">
+          <div class="hf-label">正交电磁场 E&times;B 引导中心漂移</div>
+          <div class="hf-math">
+            <b class="math-i">v</b><sub>d</sub> = <span class="frac"><span><b class="math-i">E</b> &times; <b class="math-i">B</b></span><span><i class="math-i">B</i>&sup2;</span></span>, &nbsp;
+            <i class="math-i">&omega;</i><sub>c</sub> = <span class="frac"><span>|<i class="math-i">q</i>|<i class="math-i">B</i></span><span><i class="math-i">m</i></span></span>, &nbsp;
+            <i class="math-i">r</i><sub>L</sub> = <span class="frac"><span><i class="math-i">m v</i>&prime;<sub>&perp;</sub></span><span>|<i class="math-i">q</i>|<i class="math-i">B</i></span></span>
+          </div>
+        </div>
+        <div class="hf-pill">
+          <div class="hf-label">磁镜损失锥角 &alpha;<sub>c</sub> 与第一绝热不变量 &mu;</div>
+          <div class="hf-math">
+            sin &alpha;<sub>c</sub> = <span class="frac"><span>1</span><span><span class="sqrt-box">&radic;<span class="sqrt-inner"><i class="math-i">R</i><sub>m</sub></span></span></span></span>, &nbsp;
+            <i class="math-i">&mu;</i> = <span class="frac"><span><i class="math-i">m v</i><sub>&perp;</sub>&sup2;</span><span>2<i class="math-i">B</i></span></span> = const
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主实验三区工作台 -->
+  <div class="workspace-shell">
+    <!-- 左区：模式切换 + 预设 + 参数滑块 + 矢量开关 + 解析公式卡片 -->
+    <aside class="sidebar-col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot"></span>
+            <span>实验模式与电磁场参数控制</span>
+          </div>
+          <span class="mono" style="font-size:0.7rem;color:var(--c-cyan);" id="clockBadge">t = 0.000 s</span>
+        </div>
+
+        <!-- 双模式切换标签 -->
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tabMode1" data-mode="drift">1. 正交电磁场<br />E&times;B 摆线漂移</button>
+          <button type="button" class="mode-tab" id="tabMode2" data-mode="mirror">2. 磁镜与磁瓶约束<br />(绝热不变量)</button>
+        </div>
+
+        <!-- 动态预设按钮组 -->
+        <div class="preset-stack" id="presetContainer"></div>
+
+        <!-- 动态参数滑块组 -->
+        <div class="sliders-stack" id="slidersContainer"></div>
+
+        <!-- 播放控制按钮 -->
+        <div class="btn-row">
+          <button type="button" class="ctrl-btn primary" id="playPauseBtn">
+            <span id="playIcon">❚❚</span>
+            <span id="playText">暂停</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="stepBtn">
+            <span>⏭</span>
+            <span>单步推进</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="resetBtn">
+            <span>↺</span>
+            <span>重置</span>
+          </button>
+        </div>
+
+        <!-- 动态矢量与图层开关组 -->
+        <div class="toggles-group" id="togglesContainer"></div>
+      </section>
+
+      <!-- 理论解析推导与实时状态指标卡 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-emerald);box-shadow:0 0 8px var(--c-emerald);"></span>
+            <span>解析方程推导与实时物理量</span>
+          </div>
+          <span class="mono" style="font-size:0.68rem;color:var(--c-emerald);" id="solverTag">精确解析解</span>
+        </div>
+
+        <div class="formula-box" id="formulaBoxContainer"></div>
+
+        <div class="metrics-grid" id="metricsContainer"></div>
+      </section>
+    </aside>
+
+    <!-- 右侧主舞台：中央主物理视口 + 底部三联同步遥测图表 -->
+    <main class="main-stage-col">
+      <!-- 中央主物理视口卡片 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+            <span id="viewportTitle">正交电磁场 E&times;B 摆线漂移与矢量分解主视口</span>
+          </div>
+          <div class="viewport-header-right">
+            <span class="status-pill" id="viewportStatusBadge">引导中心漂移 v_d = 1.33 m/s</span>
+            <div class="legend-bar" id="viewportLegend"></div>
+          </div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="mainViewportCanvas"></canvas>
+        </div>
+
+        <div class="viewport-toolbar">
+          <span id="viewportHint">操作提示：鼠标拖拽平移视野 · 滚轮缩放比例 · 切换预设观察摆线尖点、速度选择器与正负电荷反向回旋</span>
+          <div class="mini-actions" id="viewportQuickActions"></div>
+        </div>
+      </section>
+
+      <!-- 底部三联同步遥测与相空间图表 -->
+      <section class="bottom-charts-grid">
+        <!-- 图表 1 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot"></span>
+              <span id="chart1Title">速度分量演化 v_x(t) 与 v_y(t)</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-emerald);" id="chart1Badge">v_d = E/B</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart1Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart1Desc">青线 v_x(t) 围绕虚线 v_d 简谐振荡，琥珀线为 v_y(t)</span>
+            <span class="mono" style="color:var(--c-cyan);" id="chart1Note">v_d = 1.33</span>
+          </div>
+        </div>
+
+        <!-- 图表 2 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+              <span id="chart2Title">能量转化与守恒 E_k(t) + U(t)</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-amber);" id="chart2Badge">E_tot = const</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart2Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart2Desc">电场力做功使动能 E_k 与电势能 U = -qE_y y 周期性互换</span>
+            <span class="mono" style="color:var(--c-amber);" id="chart2Note">E_tot = 0.00</span>
+          </div>
+        </div>
+
+        <!-- 图表 3 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-coral);box-shadow:0 0 8px var(--c-coral);"></span>
+              <span id="chart3Title">速度相空间速端图 (v_x, v_y)</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-coral);" id="chart3Badge">回旋圆心 (v_d, 0)</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart3Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart3Desc">相空间轨迹为以引导中心速度 (v_d, 0) 为圆心的标准圆周</span>
+            <span class="mono" style="color:var(--c-coral);" id="chart3Note">v'_⊥ = 1.33</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 带电粒子在电磁场中的摆线漂移与“磁瓶”约束实验室
+     * 核心物理与数值引擎：
+     *   1. 模式一 (E×B 摆线漂移)：直接求值精确解析通解，零相位误差、零振幅漂移：
+     *      x(t) = x0 + vd·t + ((vx0 - vd)/Ω)sin(Ωt) + (vy0/Ω)(1 - cos(Ωt))
+     *      y(t) = y0 - ((vx0 - vd)/Ω)(1 - cos(Ωt)) + (vy0/Ω)sin(Ωt)
+     *      支持单粒子 (+q) 与正负粒子同屏对比 (+q vs -q)。
+     *   2. 模式二 (磁镜与磁瓶约束)：严格无散轴对称磁瓶场 ∇·B = 0:
+     *      Bz(z) = B0(1 + (z/Lm)²), Br(r,z) = -B0·r·z / Lm²
+     *      采用 3D 能量守恒 Boris 推进器 (固定微步长 dt = 0.0005)，动能 |v|² 保持机器精度守恒。
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const TWO_PI = Math.PI * 2.0;
+      const DEG2RAD = Math.PI / 180.0;
+      const RAD2DEG = 180.0 / Math.PI;
+      const BORIS_DT = 0.0005;
+      const COIL_L = 3.2; // 磁镜两端线圈轴向坐标 z = ±L
+
+      // ==========================================================================
+      // 1. 实验全局状态与预设定义
+      // ==========================================================================
+      const state = {
+        mode: 'drift', // 'drift' | 'mirror'
+        isPlaying: true,
+        t: 0.0,
+        speed: 1.0,
+        lastFrameTime: null,
+
+        // 模式一：正交电磁场 E×B 参数
+        drift: {
+          preset: 'cycloid',
+          Ey: 2.0,         // 电场强度 E = (0, Ey, 0)
+          Bz: 1.5,         // 磁场强度 B = (0, 0, Bz)
+          vx0Ratio: 0.0,   // vx0 / vd
+          vy0Ratio: 0.0,   // vy0 / vd
+          dualCharge: false, // 是否同时显示 +q 与 -q
+          showFe: true,
+          showFb: true,
+          showFnet: true,
+          showVel: true,
+          showGC: true,
+          followGC: true
+        },
+
+        // 模式二：磁镜与磁瓶约束参数
+        mirror: {
+          preset: 'trapped',
+          Rm: 3.0,         // 磁镜比 Bmax / B0
+          alpha0Deg: 55.0, // 中平面初始投掷角 α0 (度)
+          v0: 2.4,         // 粒子总速率 |v|
+          B0: 1.5,         // 中心磁场 B0
+          showFieldLines: true,
+          showLossCone: true,
+          showMirrorRings: true,
+          showVectors3D: true,
+          // 3D 粒子实时动力学状态
+          pos: { x: 0, y: 0, z: 0 },
+          vel: { x: 0, y: 0, z: 0 },
+          mu0: 0.0,
+          v0Sq: 0.0,
+          trail: []        // [{ x, y, z, vParRatio }]
+        },
+
+        // 同步遥测历史缓冲区
+        history: [],
+        histAccum: 0.0
+      };
+
+      // 视口相机状态（模式一 2D 平移缩放；模式二 3D 偏航/俯仰/缩放）
+      const cam1 = { panX: 0, panY: 0, zoom: 1.0 };
+      const cam2 = { yaw: 0.42, pitch: 0.28, zoom: 1.0 };
+
+      const pointer = {
+        isDown: false,
+        lastX: 0,
+        lastY: 0
+      };
+
+      const DRIFT_PRESETS = [
+        {
+          id: 'cycloid',
+          name: '1. 静止释放：标准摆线 (Cycloid)',
+          desc: 'vₓ₀ = 0, vᵧ₀ = 0 · 周期性尖点触及 y = 0 基准线',
+          tag: '标准摆线',
+          Ey: 2.0, Bz: 1.5, vx0Ratio: 0.0, vy0Ratio: 0.0, dualCharge: false
+        },
+        {
+          id: 'selector',
+          name: '2. 速度选择器：直线无偏转 (v₀ = E/B)',
+          desc: 'qE 与 q(v×B) 大小相等方向相反，合力为零匀速直线',
+          tag: 'F_net = 0',
+          Ey: 2.0, Bz: 1.5, vx0Ratio: 1.0, vy0Ratio: 0.0, dualCharge: false
+        },
+        {
+          id: 'trochoid',
+          name: '3. 扣环长摆线 (Looping Trochoid)',
+          desc: 'vₓ₀ = -0.6v_d, vᵧ₀ = 0.8v_d · 回旋速率大于漂移形成自交环',
+          tag: '自交扣环',
+          Ey: 2.0, Bz: 1.5, vx0Ratio: -0.6, vy0Ratio: 0.8, dualCharge: false
+        },
+        {
+          id: 'dual',
+          name: '4. 正负粒子同向漂移对比 (+q vs -q)',
+          desc: '回旋方向相反、半径不同，但引导中心漂移 v_d = E×B/B² 完全同向同速',
+          tag: '+q / -q 对比',
+          Ey: 2.0, Bz: 1.5, vx0Ratio: 0.0, vy0Ratio: 0.0, dualCharge: true
+        }
+      ];
+
+      const MIRROR_PRESETS = [
+        {
+          id: 'trapped',
+          name: '1. 稳定磁瓶囚禁 (α₀ = 55° > α_c)',
+          desc: 'R_m = 3.0 (α_c = 35.3°), 粒子在磁镜点 ±z_mirror 间往返弹跳',
+          tag: 'TRAPPED',
+          Rm: 3.0, alpha0Deg: 55.0, v0: 2.4, B0: 1.5
+        },
+        {
+          id: 'escaped',
+          name: '2. 损失锥逃逸 (α₀ = 18° < α_c)',
+          desc: '投掷角落入损失锥内，平行速度无法减为零，直接穿透磁喉逃逸',
+          tag: 'ESCAPED',
+          Rm: 3.0, alpha0Deg: 18.0, v0: 2.4, B0: 1.5
+        },
+        {
+          id: 'marginal',
+          name: '3. 临界反射边缘 (α₀ = α_c + 1.5°)',
+          desc: '贴近损失锥边界，深入线圈喉部极深处才勉强刹停折返',
+          tag: '临界反射',
+          Rm: 3.0, alpha0Deg: 36.8, v0: 2.4, B0: 1.5
+        },
+        {
+          id: 'strong',
+          name: '4. 强磁镜比压缩 (R_m = 5.5, α₀ = 65°)',
+          desc: '强磁场梯度下回旋半径 r_L ∝ 1/√B 剧烈收缩，绝热磁矩 μ 严格守恒',
+          tag: '强磁压缩',
+          Rm: 5.5, alpha0Deg: 65.0, v0: 2.6, B0: 1.5
+        }
+      ];
+
+      // ==========================================================================
+      // 2. 模式一：正交电磁场 E×B 精确解析求解器
+      // ==========================================================================
+      function evalDriftParticle(t, q, m, Ey, Bz, vx0, vy0, y0 = 0.0) {
+        const vd = Ey / Bz;
+        const Omega = (q * Bz) / m;
+        const wc = Math.abs(Omega);
+        const ux0 = vx0 - vd;
+        const uy0 = vy0;
+        const vPerpPrime = Math.hypot(ux0, uy0);
+        const rL = vPerpPrime / wc;
+
+        const cosOt = Math.cos(Omega * t);
+        const sinOt = Math.sin(Omega * t);
+
+        const vx = vd + ux0 * cosOt + uy0 * sinOt;
+        const vy = -ux0 * sinOt + uy0 * cosOt;
+
+        const x = vd * t + (ux0 / Omega) * sinOt + (uy0 / Omega) * (1.0 - cosOt);
+        const y = y0 - (ux0 / Omega) * (1.0 - cosOt) + (uy0 / Omega) * sinOt;
+
+        // 引导中心精确位置
+        const gcX = (uy0 / Omega) + vd * t;
+        const gcY = y0 - (ux0 / Omega);
+
+        // 瞬时受力分解
+        const Fe = { x: 0.0, y: q * Ey };
+        const Fb = { x: q * vy * Bz, y: -q * vx * Bz };
+        const Fnet = { x: Fe.x + Fb.x, y: Fe.y + Fb.y };
+
+        // 动能与电势能 (以 y = 0 为零势能面: U = -q * Ey * y)
+        const Ek = 0.5 * m * (vx * vx + vy * vy);
+        const U = -q * Ey * y;
+        const Etot = Ek + U;
+
+        return {
+          q, m, x, y, vx, vy,
+          gcX, gcY,
+          vd, wc, rL, vPerpPrime,
+          Fe, Fb, Fnet,
+          Ek, U, Etot
+        };
+      }
+
+      function getDriftSnapshot(tQuery) {
+        const { Ey, Bz, vx0Ratio, vy0Ratio, dualCharge } = state.drift;
+        const vd = Ey / Bz;
+        const vx0 = vx0Ratio * vd;
+        const vy0 = vy0Ratio * vd;
+
+        // 主粒子 (+q = +1, m = 1)
+        const pPos = evalDriftParticle(tQuery, 1.0, 1.0, Ey, Bz, vx0, vy0, 0.0);
+        // 负粒子 (-q = -1, m = 1.35，展示反向回旋与不同回旋半径，但引导中心速度 vd 完全相同)
+        const pNeg = dualCharge ? evalDriftParticle(tQuery, -1.0, 1.35, Ey, Bz, vx0, vy0, 0.0) : null;
+
+        return { pPos, pNeg, vd };
+      }
+
+      // ==========================================================================
+      // 3. 模式二：轴对称磁瓶场 & 3D 能量守恒 Boris 推进器
+      // ==========================================================================
+      function getMirrorScaleLength() {
+        // Rm = 1 + (L / Lm)^2 => Lm = L / sqrt(Rm - 1)
+        return COIL_L / Math.sqrt(Math.max(0.05, state.mirror.Rm - 1.0));
+      }
+
+      function evalMagneticBottleField(x, y, z) {
+        const B0 = state.mirror.B0;
+        const Lm = getMirrorScaleLength();
+        const invLmSq = 1.0 / (Lm * Lm);
+        // 严格无散 ∇·B = -B0*z/Lm² - B0*z/Lm² + 2*B0*z/Lm² ≡ 0
+        const Bx = -B0 * x * z * invLmSq;
+        const By = -B0 * y * z * invLmSq;
+        const Bz = B0 * (1.0 + z * z * invLmSq);
+        const Bmag = Math.hypot(Bx, By, Bz);
+        return { Bx, By, Bz, Bmag };
+      }
+
+      function getMirrorAnalytics() {
+        const { Rm, alpha0Deg, v0, B0 } = state.mirror;
+        const alpha0 = alpha0Deg * DEG2RAD;
+        const sinAlphaC = 1.0 / Math.sqrt(Rm);
+        const alphaC = Math.asin(Math.min(1.0, sinAlphaC));
+        const isTrapped = alpha0 > alphaC;
+        const Lm = getMirrorScaleLength();
+        const zMirror = isTrapped ? (Lm / Math.tan(alpha0)) : null;
+        const vPerp0 = v0 * Math.sin(alpha0);
+        const vPar0 = v0 * Math.cos(alpha0);
+        const rL0 = vPerp0 / B0;
+        const mu0 = (vPerp0 * vPerp0) / (2.0 * B0); // 设 m = 1, |q| = 1
+
+        return {
+          alpha0,
+          alphaC,
+          alphaCDeg: alphaC * RAD2DEG,
+          isTrapped,
+          Lm,
+          zMirror,
+          vPerp0,
+          vPar0,
+          rL0,
+          mu0
+        };
+      }
+
+      function initMirrorParticle() {
+        const an = getMirrorAnalytics();
+        // 中平面 z = 0 处放置于 (rL0, 0, 0)，初速度 (0, -vPerp0, vPar0)
+        // 使得洛伦兹力 q(v × B) 严格指向 z 轴中心，引导中心位于磁轴 r = 0
+        state.mirror.pos = { x: an.rL0, y: 0.0, z: 0.0 };
+        state.mirror.vel = { x: 0.0, y: -an.vPerp0, z: an.vPar0 };
+        state.mirror.mu0 = an.mu0;
+        state.mirror.v0Sq = state.mirror.v0 * state.mirror.v0;
+        state.mirror.trail = [{
+          x: an.rL0,
+          y: 0.0,
+          z: 0.0,
+          vParRatio: Math.abs(an.vPar0) / Math.max(1e-6, state.mirror.v0)
+        }];
+
+        // 同步半步向后 Boris 速度初始化，保证二阶蛙跳时间对齐
+        const B = evalMagneticBottleField(state.mirror.pos.x, state.mirror.pos.y, state.mirror.pos.z);
+        const halfDt = -0.5 * BORIS_DT;
+        const tx = B.Bx * halfDt * 0.5;
+        const ty = B.By * halfDt * 0.5;
+        const tz = B.Bz * halfDt * 0.5;
+        const tSq = tx * tx + ty * ty + tz * tz;
+        const sx = (2.0 * tx) / (1.0 + tSq);
+        const sy = (2.0 * ty) / (1.0 + tSq);
+        const sz = (2.0 * tz) / (1.0 + tSq);
+
+        const vx = state.mirror.vel.x;
+        const vy = state.mirror.vel.y;
+        const vz = state.mirror.vel.z;
+
+        const vpx = vx + (vy * tz - vz * ty);
+        const vpy = vy + (vz * tx - vx * tz);
+        const vpz = vz + (vx * ty - vy * tx);
+
+        state.mirror.vel.x = vx + (vpy * sz - vpz * sy);
+        state.mirror.vel.y = vy + (vpz * sx - vpx * sz);
+        state.mirror.vel.z = vz + (vpx * sy - vpy * sx);
+      }
+
+      /**
+       * 3D Boris 洛伦兹力推进器 (固定微步长 dt = 0.0005，动能精确守恒)
+       */
+      function stepMirrorBoris(dtSim) {
+        if (dtSim <= 0) return;
+        const steps = Math.max(1, Math.round(dtSim / BORIS_DT));
+        const dt = dtSim / steps;
+        const pos = state.mirror.pos;
+        const vel = state.mirror.vel;
+
+        for (let s = 0; s < steps; s++) {
+          const B = evalMagneticBottleField(pos.x, pos.y, pos.z);
+          const tx = 0.5 * B.Bx * dt;
+          const ty = 0.5 * B.By * dt;
+          const tz = 0.5 * B.Bz * dt;
+          const tSq = tx * tx + ty * ty + tz * tz;
+          const sx = (2.0 * tx) / (1.0 + tSq);
+          const sy = (2.0 * ty) / (1.0 + tSq);
+          const sz = (2.0 * tz) / (1.0 + tSq);
+
+          const vpx = vel.x + (vel.y * tz - vel.z * ty);
+          const vpy = vel.y + (vel.z * tx - vel.x * tz);
+          const vpz = vel.z + (vel.x * ty - vel.y * tx);
+
+          vel.x += vpy * sz - vpz * sy;
+          vel.y += vpz * sx - vpx * sz;
+          vel.z += vpx * sy - vpy * sx;
+
+          pos.x += vel.x * dt;
+          pos.y += vel.y * dt;
+          pos.z += vel.z * dt;
+        }
+
+        state.t += dtSim;
+
+        // 若粒子从损失锥逃逸至过远位置 (|z| > 2.2 * L)，自动重新发射以便连续观测逃逸过程
+        if (Math.abs(pos.z) > COIL_L * 2.2) {
+          state.t = 0.0;
+          state.history = [];
+          initMirrorParticle();
+          recordTelemetrySample(true);
+          return;
+        }
+
+        const diag = getMirrorDiagnostics();
+        state.mirror.trail.push({
+          x: pos.x,
+          y: pos.y,
+          z: pos.z,
+          vParRatio: Math.abs(diag.vPar) / Math.max(1e-6, diag.vMag)
+        });
+        if (state.mirror.trail.length > 520) {
+          state.mirror.trail.shift();
+        }
+      }
+
+      function getMirrorDiagnostics() {
+        const pos = state.mirror.pos;
+        const vel = state.mirror.vel;
+        const B = evalMagneticBottleField(pos.x, pos.y, pos.z);
+        const bx = B.Bx / B.Bmag;
+        const by = B.By / B.Bmag;
+        const bz = B.Bz / B.Bmag;
+
+        const vPar = vel.x * bx + vel.y * by + vel.z * bz;
+        const vPerpVec = {
+          x: vel.x - vPar * bx,
+          y: vel.y - vPar * by,
+          z: vel.z - vPar * bz
+        };
+        const vPerp = Math.hypot(vPerpVec.x, vPerpVec.y, vPerpVec.z);
+        const vMag = Math.hypot(vel.x, vel.y, vel.z);
+        const pitchRad = Math.atan2(vPerp, Math.abs(vPar));
+        const mu = (vPerp * vPerp) / (2.0 * B.Bmag);
+        const rL = vPerp / B.Bmag;
+
+        // 洛伦兹力 F = q (v × B)
+        const Fb = {
+          x: vel.y * B.Bz - vel.z * B.By,
+          y: vel.z * B.Bx - vel.x * B.Bz,
+          z: vel.x * B.By - vel.y * B.Bx
+        };
+
+        return {
+          pos, vel, B,
+          vPar, vPerp, vMag,
+          pitchDeg: pitchRad * RAD2DEG,
+          mu, rL, Fb
+        };
+      }
+
+      // ==========================================================================
+      // 4. 遥测历史记录与模式切换重构
+      // ==========================================================================
+      function recordTelemetrySample(force = false) {
+        if (!force && state.histAccum < 0.025) return;
+        state.histAccum = 0.0;
+
+        if (state.mode === 'drift') {
+          const snap = getDriftSnapshot(state.t);
+          const p = snap.pPos;
+          state.history.push({
+            t: state.t,
+            vx: p.vx,
+            vy: p.vy,
+            vd: p.vd,
+            Ek: p.Ek,
+            U: p.U,
+            Etot: p.Etot,
+            vxNeg: snap.pNeg ? snap.pNeg.vx : null,
+            vyNeg: snap.pNeg ? snap.pNeg.vy : null
+          });
+        } else {
+          const d = getMirrorDiagnostics();
+          const an = getMirrorAnalytics();
+          state.history.push({
+            t: state.t,
+            z: d.pos.z,
+            Bmag: d.B.Bmag,
+            zMirror: an.zMirror,
+            vPar: d.vPar,
+            vPerp: d.vPerp,
+            vMag: d.vMag,
+            mu: d.mu,
+            mu0: an.mu0
+          });
+        }
+
+        if (state.history.length > 300) {
+          state.history.shift();
+        }
+      }
+
+      function resetCurrentSimulation() {
+        state.t = 0.0;
+        state.history = [];
+        state.histAccum = 0.0;
+        if (state.mode === 'drift') {
+          cam1.panX = 0;
+          cam1.panY = 0;
+        } else {
+          initMirrorParticle();
+        }
+        recordTelemetrySample(true);
+        syncDynamicTextAndMetrics();
+        renderAll();
+      }
+
+      // ==========================================================================
+      // 5. 动态构建左侧面板 UI (预设、滑块、矢量开关、解析公式卡)
+      // ==========================================================================
+      const tabMode1 = document.getElementById('tabMode1');
+      const tabMode2 = document.getElementById('tabMode2');
+      const presetContainer = document.getElementById('presetContainer');
+      const slidersContainer = document.getElementById('slidersContainer');
+      const togglesContainer = document.getElementById('togglesContainer');
+      const formulaBoxContainer = document.getElementById('formulaBoxContainer');
+      const metricsContainer = document.getElementById('metricsContainer');
+
+      const clockBadge = document.getElementById('clockBadge');
+      const solverTag = document.getElementById('solverTag');
+      const viewportTitle = document.getElementById('viewportTitle');
+      const viewportStatusBadge = document.getElementById('viewportStatusBadge');
+      const viewportLegend = document.getElementById('viewportLegend');
+      const viewportHint = document.getElementById('viewportHint');
+      const viewportQuickActions = document.getElementById('viewportQuickActions');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playText = document.getElementById('playText');
+      const stepBtn = document.getElementById('stepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const mainCanvas = document.getElementById('mainViewportCanvas');
+      const chart1Canvas = document.getElementById('chart1Canvas');
+      const chart2Canvas = document.getElementById('chart2Canvas');
+      const chart3Canvas = document.getElementById('chart3Canvas');
+
+      const chart1Title = document.getElementById('chart1Title');
+      const chart1Badge = document.getElementById('chart1Badge');
+      const chart1Desc = document.getElementById('chart1Desc');
+      const chart1Note = document.getElementById('chart1Note');
+
+      const chart2Title = document.getElementById('chart2Title');
+      const chart2Badge = document.getElementById('chart2Badge');
+      const chart2Desc = document.getElementById('chart2Desc');
+      const chart2Note = document.getElementById('chart2Note');
+
+      const chart3Title = document.getElementById('chart3Title');
+      const chart3Badge = document.getElementById('chart3Badge');
+      const chart3Desc = document.getElementById('chart3Desc');
+      const chart3Note = document.getElementById('chart3Note');
+
+      function buildSidebarForMode() {
+        const isDrift = (state.mode === 'drift');
+        tabMode1.classList.toggle('active', isDrift);
+        tabMode2.classList.toggle('active', !isDrift);
+
+        if (isDrift) {
+          // 1. 预设按钮
+          presetContainer.innerHTML = DRIFT_PRESETS.map((p) => `
+            <button type="button" class="preset-btn ${state.drift.preset === p.id ? 'active' : ''}" data-preset="${p.id}">
+              <div>
+                <div class="preset-name">${p.name}</div>
+                <div class="preset-desc mono">${p.desc}</div>
+              </div>
+              <span class="preset-tag mono">${p.tag}</span>
+            </button>
+          `).join('');
+
+          presetContainer.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const p = DRIFT_PRESETS.find((item) => item.id === btn.dataset.preset);
+              if (!p) return;
+              state.drift.preset = p.id;
+              state.drift.Ey = p.Ey;
+              state.drift.Bz = p.Bz;
+              state.drift.vx0Ratio = p.vx0Ratio;
+              state.drift.vy0Ratio = p.vy0Ratio;
+              state.drift.dualCharge = p.dualCharge;
+              buildSidebarForMode();
+              resetCurrentSimulation();
+              setPlayState(true);
+            });
+          });
+
+          // 2. 参数滑块
+          slidersContainer.innerHTML = `
+            <div class="slider-pair">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slEy">电场 <i class="math-i">E</i><sub>y</sub></label>
+                  <span class="slider-badge mono" id="valEy">${state.drift.Ey.toFixed(2)} V/m</span>
+                </div>
+                <input type="range" id="slEy" min="0.4" max="4.0" step="0.1" value="${state.drift.Ey}" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slBz">磁场 <i class="math-i">B</i><sub>z</sub></label>
+                  <span class="slider-badge mono" id="valBz">${state.drift.Bz.toFixed(2)} T</span>
+                </div>
+                <input type="range" id="slBz" min="0.5" max="3.5" step="0.1" value="${state.drift.Bz}" />
+              </div>
+            </div>
+            <div class="slider-pair">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slVx0">初速 <i class="math-i">v</i><sub>x0</sub>/<i class="math-i">v</i><sub>d</sub></label>
+                  <span class="slider-badge mono" id="valVx0">${state.drift.vx0Ratio.toFixed(2)}</span>
+                </div>
+                <input type="range" id="slVx0" min="-1.5" max="2.0" step="0.05" value="${state.drift.vx0Ratio}" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slVy0">初速 <i class="math-i">v</i><sub>y0</sub>/<i class="math-i">v</i><sub>d</sub></label>
+                  <span class="slider-badge mono" id="valVy0">${state.drift.vy0Ratio.toFixed(2)}</span>
+                </div>
+                <input type="range" id="slVy0" min="-1.5" max="1.5" step="0.05" value="${state.drift.vy0Ratio}" />
+              </div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slSpeed">仿真时间倍速</label>
+                <span class="slider-badge mono" id="valSpeed">${state.speed.toFixed(2)}x</span>
+              </div>
+              <input type="range" id="slSpeed" min="0.2" max="2.5" step="0.05" value="${state.speed}" />
+            </div>
+          `;
+
+          document.getElementById('slEy').addEventListener('input', (e) => {
+            state.drift.preset = 'custom';
+            state.drift.Ey = parseFloat(e.target.value);
+            document.getElementById('valEy').textContent = `${state.drift.Ey.toFixed(2)} V/m`;
+            resetCurrentSimulation();
+          });
+          document.getElementById('slBz').addEventListener('input', (e) => {
+            state.drift.preset = 'custom';
+            state.drift.Bz = parseFloat(e.target.value);
+            document.getElementById('valBz').textContent = `${state.drift.Bz.toFixed(2)} T`;
+            resetCurrentSimulation();
+          });
+          document.getElementById('slVx0').addEventListener('input', (e) => {
+            state.drift.preset = 'custom';
+            state.drift.vx0Ratio = parseFloat(e.target.value);
+            document.getElementById('valVx0').textContent = state.drift.vx0Ratio.toFixed(2);
+            resetCurrentSimulation();
+          });
+          document.getElementById('slVy0').addEventListener('input', (e) => {
+            state.drift.preset = 'custom';
+            state.drift.vy0Ratio = parseFloat(e.target.value);
+            document.getElementById('valVy0').textContent = state.drift.vy0Ratio.toFixed(2);
+            resetCurrentSimulation();
+          });
+          document.getElementById('slSpeed').addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            document.getElementById('valSpeed').textContent = `${state.speed.toFixed(2)}x`;
+          });
+
+          // 3. 矢量开关
+          togglesContainer.innerHTML = `
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#ffb703;"></i>电场力矢量 <b class="math-i">F</b><sub>e</sub> = <i class="math-i">q</i><b class="math-i">E</b></span>
+              <span class="switch-pill"><input type="checkbox" id="tgFe" ${state.drift.showFe ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#00f0ff;"></i>洛伦兹力矢量 <b class="math-i">F</b><sub>b</sub> = <i class="math-i">q</i>(<b class="math-i">v</b>&times;<b class="math-i">B</b>)</span>
+              <span class="switch-pill"><input type="checkbox" id="tgFb" ${state.drift.showFb ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#ff4d6d;"></i>合外力矢量 <b class="math-i">F</b><sub>net</sub> = <b class="math-i">F</b><sub>e</sub> + <b class="math-i">F</b><sub>b</sub></span>
+              <span class="switch-pill"><input type="checkbox" id="tgFnet" ${state.drift.showFnet ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#f8fafc;"></i>瞬时速度矢量 <b class="math-i">v</b>(<i class="math-i">t</i>)</span>
+              <span class="switch-pill"><input type="checkbox" id="tgVel" ${state.drift.showVel ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#00e676;"></i>引导中心十字准星与回旋半径臂</span>
+              <span class="switch-pill"><input type="checkbox" id="tgGC" ${state.drift.showGC ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span>相机自动跟随引导中心漂移</span>
+              <span class="switch-pill"><input type="checkbox" id="tgFollow" ${state.drift.followGC ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+          `;
+
+          document.getElementById('tgFe').addEventListener('change', (e) => { state.drift.showFe = e.target.checked; renderAll(); });
+          document.getElementById('tgFb').addEventListener('change', (e) => { state.drift.showFb = e.target.checked; renderAll(); });
+          document.getElementById('tgFnet').addEventListener('change', (e) => { state.drift.showFnet = e.target.checked; renderAll(); });
+          document.getElementById('tgVel').addEventListener('change', (e) => { state.drift.showVel = e.target.checked; renderAll(); });
+          document.getElementById('tgGC').addEventListener('change', (e) => { state.drift.showGC = e.target.checked; renderAll(); });
+          document.getElementById('tgFollow').addEventListener('change', (e) => { state.drift.followGC = e.target.checked; renderAll(); });
+
+          // 4. 解析公式卡片
+          solverTag.textContent = '精确解析解';
+          formulaBoxContainer.innerHTML = `
+            <div class="fb-section">
+              <div class="fb-tag"><span>1. 引导中心 E&times;B 漂移速度</span><span class="mono">与 q, m 无关</span></div>
+              <div class="fb-eq"><b class="math-i">v</b><sub>d</sub> = <span class="frac"><span><b class="math-i">E</b> &times; <b class="math-i">B</b></span><span><i class="math-i">B</i>&sup2;</span></span> = (<span class="frac"><span><i class="math-i">E</i><sub>y</sub></span><span><i class="math-i">B</i><sub>z</sub></span></span>, 0, 0)</div>
+            </div>
+            <div class="fb-section">
+              <div class="fb-tag"><span>2. 摆线精确参数轨迹方程 (&Omega; = qB<sub>z</sub>/m)</span><span class="mono">零累积误差</span></div>
+              <div class="fb-eq mono" style="font-size:0.73rem;">
+                x(t) = v<sub>d</sub>t + <span class="frac"><span>v<sub>x0</sub>&minus;v<sub>d</sub></span><span>&Omega;</span></span>sin(&Omega;t) + <span class="frac"><span>v<sub>y0</sub></span><span>&Omega;</span></span>(1&minus;cos(&Omega;t))<br />
+                y(t) = &minus;<span class="frac"><span>v<sub>x0</sub>&minus;v<sub>d</sub></span><span>&Omega;</span></span>(1&minus;cos(&Omega;t)) + <span class="frac"><span>v<sub>y0</sub></span><span>&Omega;</span></span>sin(&Omega;t)
+              </div>
+            </div>
+            <div class="fb-section">
+              <div class="fb-tag"><span>3. 回旋频率与拉莫尔半径</span><span class="mono">r_L = v'⊥ / ω_c</span></div>
+              <div class="fb-note">在以 <b class="math-i">v</b><sub>d</sub> 运动的参考系中，电场完全消失，粒子仅作角频率 <i class="math-i">&omega;</i><sub>c</sub> = |<i class="math-i">q</i>|<i class="math-i">B</i>/<i class="math-i">m</i> 的匀速圆周运动。</div>
+            </div>
+          `;
+
+          // 5. 视口与底部图表标题同步
+          viewportTitle.textContent = '正交电磁场 E×B 摆线漂移与矢量分解主视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#00f0ff;"></i>磁场 B (&#8857; 出屏)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#ffb703;"></i>电场 E / F_e</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#00e676;"></i>引导中心</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#ff4d6d;"></i>合力 F_net</span>
+          `;
+          viewportHint.textContent = '交互：拖拽平移画布 · 滚轮缩放比例 · 切换“正负粒子对比”观察 +q 与 -q 反向回旋却同向漂移';
+          viewportQuickActions.innerHTML = `<button type="button" class="mini-btn" id="btnResetCam1">重置视角</button>`;
+          document.getElementById('btnResetCam1').addEventListener('click', () => {
+            cam1.panX = 0; cam1.panY = 0; cam1.zoom = 1.0; renderAll();
+          });
+
+          chart1Title.textContent = '速度分量演化 v_x(t) 与 v_y(t)';
+          chart1Badge.textContent = 'v_d = E_y / B_z';
+          chart1Desc.textContent = '青线 v_x(t) 围绕绿色虚线 v_d 振荡，琥珀线为横向速度 v_y(t)';
+
+          chart2Title.textContent = '动能与电势能守恒 E_k(t) + U(t)';
+          chart2Badge.textContent = 'E_tot = const';
+          chart2Desc.textContent = '青线动能 E_k 与琥珀线电势能 U = -qE_y y 互补振荡，绿线总能量恒定';
+
+          chart3Title.textContent = '速度相空间速端图 (v_x, v_y)';
+          chart3Badge.textContent = '圆心 (v_d, 0)';
+          chart3Desc.textContent = '速度矢量末端轨迹为以 (v_d, 0) 为圆心、半径 v\'⊥ 的标准圆';
+        } else {
+          // ======================== 模式二：磁镜与磁瓶约束 ========================
+          presetContainer.innerHTML = MIRROR_PRESETS.map((p) => `
+            <button type="button" class="preset-btn ${state.mirror.preset === p.id ? 'active' : ''}" data-preset="${p.id}">
+              <div>
+                <div class="preset-name">${p.name}</div>
+                <div class="preset-desc mono">${p.desc}</div>
+              </div>
+              <span class="preset-tag mono" style="${p.tag === 'ESCAPED' ? 'color:#ff4d6d;background:rgba(255,77,109,0.14);' : ''}">${p.tag}</span>
+            </button>
+          `).join('');
+
+          presetContainer.querySelectorAll('.preset-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const p = MIRROR_PRESETS.find((item) => item.id === btn.dataset.preset);
+              if (!p) return;
+              state.mirror.preset = p.id;
+              state.mirror.Rm = p.Rm;
+              state.mirror.alpha0Deg = p.alpha0Deg;
+              state.mirror.v0 = p.v0;
+              state.mirror.B0 = p.B0;
+              buildSidebarForMode();
+              resetCurrentSimulation();
+              setPlayState(true);
+            });
+          });
+
+          slidersContainer.innerHTML = `
+            <div class="slider-pair">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slRm">磁镜比 <i class="math-i">R</i><sub>m</sub></label>
+                  <span class="slider-badge mono" id="valRm">${state.mirror.Rm.toFixed(1)}</span>
+                </div>
+                <input type="range" id="slRm" min="1.5" max="6.0" step="0.1" value="${state.mirror.Rm}" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slAlpha0">投掷角 <i class="math-i">&alpha;</i><sub>0</sub></label>
+                  <span class="slider-badge mono" id="valAlpha0">${state.mirror.alpha0Deg.toFixed(1)}°</span>
+                </div>
+                <input type="range" id="slAlpha0" min="5.0" max="85.0" step="0.5" value="${state.mirror.alpha0Deg}" />
+              </div>
+            </div>
+            <div class="slider-pair">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slV0">粒子速率 <i class="math-i">v</i><sub>0</sub></label>
+                  <span class="slider-badge mono" id="valV0">${state.mirror.v0.toFixed(2)}</span>
+                </div>
+                <input type="range" id="slV0" min="1.0" max="4.0" step="0.1" value="${state.mirror.v0}" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slB0">中心磁场 <i class="math-i">B</i><sub>0</sub></label>
+                  <span class="slider-badge mono" id="valB0">${state.mirror.B0.toFixed(2)} T</span>
+                </div>
+                <input type="range" id="slB0" min="0.8" max="3.0" step="0.1" value="${state.mirror.B0}" />
+              </div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slSpeed2">仿真时间倍速</label>
+                <span class="slider-badge mono" id="valSpeed2">${state.speed.toFixed(2)}x</span>
+              </div>
+              <input type="range" id="slSpeed2" min="0.2" max="2.5" step="0.05" value="${state.speed}" />
+            </div>
+          `;
+
+          document.getElementById('slRm').addEventListener('input', (e) => {
+            state.mirror.preset = 'custom';
+            state.mirror.Rm = parseFloat(e.target.value);
+            document.getElementById('valRm').textContent = state.mirror.Rm.toFixed(1);
+            resetCurrentSimulation();
+          });
+          document.getElementById('slAlpha0').addEventListener('input', (e) => {
+            state.mirror.preset = 'custom';
+            state.mirror.alpha0Deg = parseFloat(e.target.value);
+            document.getElementById('valAlpha0').textContent = `${state.mirror.alpha0Deg.toFixed(1)}°`;
+            resetCurrentSimulation();
+          });
+          document.getElementById('slV0').addEventListener('input', (e) => {
+            state.mirror.preset = 'custom';
+            state.mirror.v0 = parseFloat(e.target.value);
+            document.getElementById('valV0').textContent = state.mirror.v0.toFixed(2);
+            resetCurrentSimulation();
+          });
+          document.getElementById('slB0').addEventListener('input', (e) => {
+            state.mirror.preset = 'custom';
+            state.mirror.B0 = parseFloat(e.target.value);
+            document.getElementById('valB0').textContent = `${state.mirror.B0.toFixed(2)} T`;
+            resetCurrentSimulation();
+          });
+          document.getElementById('slSpeed2').addEventListener('input', (e) => {
+            state.speed = parseFloat(e.target.value);
+            document.getElementById('valSpeed2').textContent = `${state.speed.toFixed(2)}x`;
+          });
+
+          togglesContainer.innerHTML = `
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#00f0ff;"></i>3D 轴对称磁瓶磁感线簇 (∇&middot;B = 0)</span>
+              <span class="switch-pill"><input type="checkbox" id="tgFlines" ${state.mirror.showFieldLines ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#ff4d6d;"></i>中平面临界损失锥边界 (&alpha;<sub>c</sub>)</span>
+              <span class="switch-pill"><input type="checkbox" id="tgLcone" ${state.mirror.showLossCone ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#00e676;"></i>理论磁镜反射面 (&plusmn;<i class="math-i">z</i><sub>mirror</sub>)</span>
+              <span class="switch-pill"><input type="checkbox" id="tgMrings" ${state.mirror.showMirrorRings ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+            <label class="toggle-row">
+              <span><i class="vec-tag" style="background:#ffb703;"></i>瞬时速度 <b class="math-i">v</b> 与洛伦兹力 <b class="math-i">F</b><sub>b</sub> 矢量</span>
+              <span class="switch-pill"><input type="checkbox" id="tgVec3" ${state.mirror.showVectors3D ? 'checked' : ''} /><span class="switch-track"></span></span>
+            </label>
+          `;
+
+          document.getElementById('tgFlines').addEventListener('change', (e) => { state.mirror.showFieldLines = e.target.checked; renderAll(); });
+          document.getElementById('tgLcone').addEventListener('change', (e) => { state.mirror.showLossCone = e.target.checked; renderAll(); });
+          document.getElementById('tgMrings').addEventListener('change', (e) => { state.mirror.showMirrorRings = e.target.checked; renderAll(); });
+          document.getElementById('tgVec3').addEventListener('change', (e) => { state.mirror.showVectors3D = e.target.checked; renderAll(); });
+
+          solverTag.textContent = '3D Boris 守恒';
+          formulaBoxContainer.innerHTML = `
+            <div class="fb-section">
+              <div class="fb-tag"><span>1. 无散轴对称磁瓶场 (&nabla;&middot;B = 0)</span><span class="mono">R_m = B_max/B_0</span></div>
+              <div class="fb-eq mono" style="font-size:0.74rem;">
+                B<sub>z</sub>(z) = B<sub>0</sub>(1 + z&sup2;/L<sub>m</sub>&sup2;), &nbsp;
+                B<sub>r</sub>(r,z) = &minus;<span class="frac"><span>B<sub>0</sub> r z</span><span>L<sub>m</sub>&sup2;</span></span>
+              </div>
+            </div>
+            <div class="fb-section">
+              <div class="fb-tag"><span>2. 第一绝热不变量 (轨道磁矩 &mu;)</span><span class="mono">缓慢变化磁场</span></div>
+              <div class="fb-eq">
+                <i class="math-i">&mu;</i> = <span class="frac"><span><i class="math-i">m v</i><sub>&perp;</sub>&sup2;</span><span>2<i class="math-i">B</i>(<i class="math-i">z</i>)</span></span> &approx; const, &nbsp;
+                <i class="math-i">F</i><sub>&parallel;</sub> = &minus;<i class="math-i">&mu;</i><span class="frac"><span>&part;<i class="math-i">B</i></span><span>&part;<i class="math-i">z</i></span></span>
+              </div>
+            </div>
+            <div class="fb-section">
+              <div class="fb-tag"><span>3. 损失锥角 &alpha;<sub>c</sub> 与磁镜反射位置</span><span class="mono">&alpha;_0 &gt; &alpha;_c 囚禁</span></div>
+              <div class="fb-eq">
+                &alpha;<sub>c</sub> = arcsin(<span class="frac"><span>1</span><span><span class="sqrt-box">&radic;<span class="sqrt-inner"><i class="math-i">R</i><sub>m</sub></span></span></span></span>), &nbsp;
+                <i class="math-i">z</i><sub>mirror</sub> = <i class="math-i">L</i><sub>m</sub> cot <i class="math-i">&alpha;</i><sub>0</sub>
+              </div>
+            </div>
+          `;
+
+          viewportTitle.textContent = '3D 轴对称磁瓶螺线回旋与磁镜反射视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#ffb703;"></i>端镜线圈 (&plusmn;L)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#00f0ff;"></i>磁感线</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#00e676;"></i>反射面 &plusmn;z_m</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#ff4d6d;"></i>损失锥 &alpha;_c</span>
+          `;
+          viewportHint.textContent = '交互：拖拽旋转 3D 视角 · 滚轮缩放 · 螺旋轨迹颜色映射轴向速率 |v∥|（琥珀=高速穿越，青蓝=反射减速）';
+          viewportQuickActions.innerHTML = `
+            <button type="button" class="mini-btn" id="btnSnap3D">3D 立体透视</button>
+            <button type="button" class="mini-btn" id="btnSnapSide">侧面截面 (z-r 平面)</button>
+          `;
+          document.getElementById('btnSnap3D').addEventListener('click', () => {
+            cam2.yaw = 0.42; cam2.pitch = 0.28; cam2.zoom = 1.0; renderAll();
+          });
+          document.getElementById('btnSnapSide').addEventListener('click', () => {
+            cam2.yaw = 0.0; cam2.pitch = 0.0; cam2.zoom = 1.05; renderAll();
+          });
+
+          chart1Title.textContent = '轴向坐标 z(t) 与局部磁场 B(z(t))';
+          chart1Badge.textContent = '±z_mirror 反射';
+          chart1Desc.textContent = '青线为轴向位置 z(t)（绿虚线为理论反射面 ±z_mirror），琥珀线为 B(z)';
+
+          chart2Title.textContent = '速度分量转换 v∥(t), v⊥(t) 与 |v|';
+          chart2Badge.textContent = '|v| 严格守恒';
+          chart2Desc.textContent = '靠近磁镜时平行速度 v∥ 转化为垂直回旋速度 v⊥，白线总速率 |v| 恒定';
+
+          chart3Title.textContent = '绝热不变量磁矩 μ(t) = mv⊥² / 2B';
+          chart3Badge.textContent = 'μ(t) ≈ μ₀';
+          chart3Desc.textContent = '绿线为实时磁矩 μ(t)，虚线为中平面初始值 μ₀，验证绝热不变量守恒';
+        }
+      }
+
+      // ==========================================================================
+      // 6. 左侧实时解析数值与状态徽章同步
+      // ==========================================================================
+      function syncDynamicTextAndMetrics() {
+        clockBadge.textContent = `t = ${state.t.toFixed(3)} s`;
+
+        if (state.mode === 'drift') {
+          const snap = getDriftSnapshot(state.t);
+          const p = snap.pPos;
+
+          viewportStatusBadge.className = 'status-pill';
+          viewportStatusBadge.textContent = state.drift.dualCharge
+            ? `正负粒子同向漂移 v_d = ${p.vd.toFixed(2)} m/s`
+            : `引导中心漂移 v_d = E_y/B_z = ${p.vd.toFixed(2)} m/s`;
+
+          metricsContainer.innerHTML = `
+            <div class="metric-cell">
+              <div class="metric-k">漂移速度 <i class="math-i">v</i><sub>d</sub> = <i class="math-i">E</i><sub>y</sub>/<i class="math-i">B</i><sub>z</sub></div>
+              <div class="metric-v mono" style="color:var(--c-emerald);">${p.vd.toFixed(3)} m/s</div>
+              <div class="metric-sub mono">方向: +x (与 q, m 无关)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">回旋角频率 <i class="math-i">&omega;</i><sub>c</sub></div>
+              <div class="metric-v mono" style="color:var(--c-cyan);">${p.wc.toFixed(3)} rad/s</div>
+              <div class="metric-sub mono">周期 T_c = ${(TWO_PI / p.wc).toFixed(3)} s</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">拉莫尔半径 <i class="math-i">r</i><sub>L</sub></div>
+              <div class="metric-v mono" style="color:var(--c-amber);">${p.rL.toFixed(3)} m</div>
+              <div class="metric-sub mono">v'⊥ = ${p.vPerpPrime.toFixed(3)} m/s</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">当前位置 (x, y)</div>
+              <div class="metric-v mono">(${p.x.toFixed(2)}, ${p.y.toFixed(2)})</div>
+              <div class="metric-sub mono">总能量 E_tot = ${p.Etot.toFixed(3)} J</div>
+            </div>
+          `;
+
+          chart1Note.textContent = `v_d = ${p.vd.toFixed(2)} m/s`;
+          chart2Note.textContent = `E_tot = ${p.Etot.toFixed(3)} J`;
+          chart3Note.textContent = `r_L·ω_c = ${p.vPerpPrime.toFixed(2)} m/s`;
+        } else {
+          const an = getMirrorAnalytics();
+          const diag = getMirrorDiagnostics();
+          const relMuErr = ((diag.mu - an.mu0) / Math.max(1e-9, an.mu0)) * 100.0;
+
+          if (an.isTrapped) {
+            viewportStatusBadge.className = 'status-pill';
+            viewportStatusBadge.textContent = `磁瓶稳定囚禁 TRAPPED (α₀=${state.mirror.alpha0Deg.toFixed(1)}° > α_c=${an.alphaCDeg.toFixed(1)}°)`;
+          } else {
+            viewportStatusBadge.className = 'status-pill escaped';
+            viewportStatusBadge.textContent = `损失锥逃逸 ESCAPED (α₀=${state.mirror.alpha0Deg.toFixed(1)}° ≤ α_c=${an.alphaCDeg.toFixed(1)}°)`;
+          }
+
+          metricsContainer.innerHTML = `
+            <div class="metric-cell">
+              <div class="metric-k">临界损失锥角 <i class="math-i">&alpha;</i><sub>c</sub></div>
+              <div class="metric-v mono" style="color:var(--c-coral);">${an.alphaCDeg.toFixed(2)}°</div>
+              <div class="metric-sub mono">arcsin(1/√${state.mirror.Rm.toFixed(1)})</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">瞬时投掷角 <i class="math-i">&alpha;</i>(<i class="math-i">t</i>)</div>
+              <div class="metric-v mono" style="color:var(--c-cyan);">${diag.pitchDeg.toFixed(2)}°</div>
+              <div class="metric-sub mono">${an.isTrapped ? '反射点 α → 90.0°' : '越过磁喉 α < 90°'}</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">绝热磁矩 <i class="math-i">&mu;</i>(<i class="math-i">t</i>)</div>
+              <div class="metric-v mono" style="color:var(--c-emerald);">${diag.mu.toFixed(4)}</div>
+              <div class="metric-sub mono">μ₀=${an.mu0.toFixed(4)} (${relMuErr >= 0 ? '+' : ''}${relMuErr.toFixed(2)}%)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">理论反射面 &plusmn;<i class="math-i">z</i><sub>mirror</sub></div>
+              <div class="metric-v mono" style="color:var(--c-amber);">${an.isTrapped ? '±' + an.zMirror.toFixed(2) + ' m' : '无反射 (逃逸)'}</div>
+              <div class="metric-sub mono">B(z) = ${diag.B.Bmag.toFixed(2)} T, r_L=${diag.rL.toFixed(2)}m</div>
+            </div>
+          `;
+
+          chart1Note.textContent = an.isTrapped ? `z_m = ±${an.zMirror.toFixed(2)} m` : '越过 ±L 逃逸';
+          chart2Note.textContent = `|v| = ${diag.vMag.toFixed(4)} m/s`;
+          chart3Note.textContent = `μ₀ = ${an.mu0.toFixed(4)}`;
+        }
+      }
+
+      // ==========================================================================
+      // 7. Canvas 高分屏自适应与通用矢量绘图原语
+      // ==========================================================================
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawArrow2D(ctx, x1, y1, x2, y2, color, lw = 2.1, label = '') {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(10, Math.max(6, len * 0.25));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - head * 0.65 * Math.cos(ang), y2 - head * 0.65 * Math.sin(ang));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = '700 10.5px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(label, x2 + 5 * Math.cos(ang) + 3, y2 + 5 * Math.sin(ang) + 3);
+        }
+        ctx.restore();
+      }
+
+      function drawGlowingParticle(ctx, sx, sy, radius, color, signText) {
+        ctx.save();
+        const halo = ctx.createRadialGradient(sx, sy, radius * 0.2, sx, sy, radius * 2.8);
+        halo.addColorStop(0, color);
+        halo.addColorStop(0.4, color + '55');
+        halo.addColorStop(1, 'rgba(7, 11, 20, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius * 2.8, 0, TWO_PI);
+        ctx.fill();
+
+        const core = ctx.createRadialGradient(sx - radius * 0.3, sy - radius * 0.3, radius * 0.1, sx, sy, radius);
+        core.addColorStop(0, '#ffffff');
+        core.addColorStop(0.45, color);
+        core.addColorStop(1, '#070b14');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(sx, sy, radius, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        if (signText) {
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillStyle = '#070b14';
+          ctx.textAlign = 'center';
+          ctx.fillText(signText, sx, sy + 3.5);
+        }
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 8. 模式一主物理视口渲染：正交电磁场 E×B 摆线漂移
+      // ==========================================================================
+      function renderDriftViewport(ctx, w, h) {
+        const snap = getDriftSnapshot(state.t);
+        const pPos = snap.pPos;
+        const pNeg = snap.pNeg;
+        const { Ey, Bz, showFe, showFb, showFnet, showVel, showGC, followGC } = state.drift;
+
+        const scale = 68.0 * cam1.zoom;
+        const focusWorldX = followGC ? pPos.gcX : 2.5;
+        const originSx = w * 0.45 + (cam1.panX - focusWorldX) * scale;
+        const originSy = h * 0.54 + cam1.panY * scale;
+
+        const toSx = (wx) => originSx + wx * scale;
+        const toSy = (wy) => originSy - wy * scale;
+
+        // 1. 背景坐标网格与均匀磁场 B_z (⊙ 出屏 / ⊗ 入屏) 符号阵列
+        const gridStep = scale > 90 ? 1.0 : 2.0;
+        const minWx = (0 - originSx) / scale - gridStep;
+        const maxWx = (w - originSx) / scale + gridStep;
+        const minWy = (originSy - h) / scale - gridStep;
+        const maxWy = (originSy - 0) / scale + gridStep;
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 45, 74, 0.42)';
+        ctx.lineWidth = 1;
+        const startGx = Math.floor(minWx / gridStep) * gridStep;
+        const startGy = Math.floor(minWy / gridStep) * gridStep;
+
+        for (let gx = startGx; gx <= maxWx; gx += gridStep) {
+          const sx = toSx(gx);
+          ctx.beginPath();
+          ctx.moveTo(sx, 0);
+          ctx.lineTo(sx, h);
+          ctx.stroke();
+        }
+        for (let gy = startGy; gy <= maxWy; gy += gridStep) {
+          const sy = toSy(gy);
+          ctx.beginPath();
+          ctx.moveTo(0, sy);
+          ctx.lineTo(w, sy);
+          ctx.stroke();
+        }
+
+        // 2. 均匀磁场符号阵列 (青色 #00f0ff)
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.24)';
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.34)';
+        ctx.lineWidth = 1.2;
+        for (let gx = startGx + gridStep * 0.5; gx <= maxWx; gx += gridStep) {
+          for (let gy = startGy + gridStep * 0.5; gy <= maxWy; gy += gridStep) {
+            const sx = toSx(gx);
+            const sy = toSy(gy);
+            ctx.beginPath();
+            ctx.arc(sx, sy, 6.5, 0, TWO_PI);
+            ctx.stroke();
+            if (Bz >= 0) {
+              // ⊙ 垂直纸面向外
+              ctx.beginPath();
+              ctx.arc(sx, sy, 2.0, 0, TWO_PI);
+              ctx.fill();
+            } else {
+              // ⊗ 垂直纸面向里
+              ctx.beginPath();
+              ctx.moveTo(sx - 4, sy - 4);
+              ctx.lineTo(sx + 4, sy + 4);
+              ctx.moveTo(sx + 4, sy - 4);
+              ctx.lineTo(sx - 4, sy + 4);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 3. 均匀电场 E_y 向上矢量背景指示 (琥珀色 #ffb703)
+        ctx.strokeStyle = 'rgba(255, 183, 3, 0.16)';
+        ctx.fillStyle = 'rgba(255, 183, 3, 0.22)';
+        for (let gx = startGx; gx <= maxWx; gx += gridStep * 2) {
+          const sx = toSx(gx);
+          drawArrow2D(ctx, sx, h - 32, sx, 46, 'rgba(255, 183, 3, 0.16)', 1.3);
+        }
+
+        // 4. 基准线 y = 0 (摆线尖点接触线)
+        const y0Sy = toSy(0);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(0, y0Sy);
+        ctx.lineTo(w, y0Sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '600 10px ui-monospace, monospace';
+        ctx.fillStyle = '#94a3b8';
+        ctx.textAlign = 'left';
+        ctx.fillText('y = 0 基准线', 14, y0Sy - 6);
+        ctx.restore();
+
+        // 5. 绘制引导中心直线轨迹 (翡翠绿 #00e676)
+        if (showGC) {
+          const gcSy = toSy(pPos.gcY);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(0, 230, 118, 0.42)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, gcSy);
+          ctx.lineTo(w, gcSy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+        }
+
+        // 6. 渲染粒子历史摆线轨迹、回旋半径臂、受力分解箭头与粒子本体
+        const renderOneDriftEntity = (ent, trailColor, particleColor, signStr, isPrimary) => {
+          const steps = 260;
+          const tSpan = Math.min(state.t, 16.0);
+          const tStart = Math.max(0.0, state.t - tSpan);
+
+          if (state.t > 0.005) {
+            ctx.save();
+            ctx.strokeStyle = trailColor;
+            ctx.lineWidth = isPrimary ? 2.8 : 2.2;
+            ctx.beginPath();
+            for (let i = 0; i <= steps; i++) {
+              const ti = tStart + (i / steps) * (state.t - tStart);
+              const pt = evalDriftParticle(ti, ent.q, ent.m, Ey, Bz, state.drift.vx0Ratio * snap.vd, state.drift.vy0Ratio * snap.vd, 0.0);
+              const sx = toSx(pt.x);
+              const sy = toSy(pt.y);
+              if (i === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const px = toSx(ent.x);
+          const py = toSy(ent.y);
+          const gcx = toSx(ent.gcX);
+          const gcy = toSy(ent.gcY);
+
+          // 引导中心十字准星 + 回旋圆虚线 + 拉莫尔半径臂
+          if (showGC) {
+            ctx.save();
+            if (ent.rL > 0.02) {
+              ctx.strokeStyle = 'rgba(0, 230, 118, 0.22)';
+              ctx.setLineDash([3, 3]);
+              ctx.lineWidth = 1.1;
+              ctx.beginPath();
+              ctx.arc(gcx, gcy, ent.rL * scale, 0, TWO_PI);
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              ctx.strokeStyle = 'rgba(0, 230, 118, 0.65)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(gcx, gcy);
+              ctx.lineTo(px, py);
+              ctx.stroke();
+            }
+
+            // 引导中心准星
+            ctx.strokeStyle = '#00e676';
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.moveTo(gcx - 6, gcy);
+            ctx.lineTo(gcx + 6, gcy);
+            ctx.moveTo(gcx, gcy - 6);
+            ctx.lineTo(gcx, gcy + 6);
+            ctx.stroke();
+
+            if (isPrimary) {
+              drawArrow2D(ctx, gcx, gcy, gcx + 38, gcy, '#00e676', 1.8, 'v_d');
+            }
+            ctx.restore();
+          }
+
+          // 受力与速度矢量分解 (仅对主粒子或双粒子各自绘制)
+          const fScale = 22.0;
+          const vScale = 22.0;
+          if (showFe) {
+            drawArrow2D(ctx, px, py, px + ent.Fe.x * fScale, py - ent.Fe.y * fScale, '#ffb703', 2.1, isPrimary ? 'F_e' : '');
+          }
+          if (showFb) {
+            drawArrow2D(ctx, px, py, px + ent.Fb.x * fScale, py - ent.Fb.y * fScale, '#00f0ff', 2.1, isPrimary ? 'F_b' : '');
+          }
+          if (showFnet) {
+            drawArrow2D(ctx, px, py, px + ent.Fnet.x * fScale, py - ent.Fnet.y * fScale, '#ff4d6d', 2.3, isPrimary ? 'F_net' : '');
+          }
+          if (showVel) {
+            drawArrow2D(ctx, px, py, px + ent.vx * vScale, py - ent.vy * vScale, '#f8fafc', 2.0, isPrimary ? 'v' : '');
+          }
+
+          drawGlowingParticle(ctx, px, py, isPrimary ? 9.0 : 8.5, particleColor, signStr);
+        };
+
+        renderOneDriftEntity(pPos, '#00f0ff', '#00f0ff', '+q', true);
+        if (pNeg) {
+          renderOneDriftEntity(pNeg, '#ffb703', '#ffb703', '-q', false);
+        }
+
+        // 7. 左上角视口 HUD 徽章
+        renderViewportOverlayHUD(ctx, [
+          `场配置: E = (0, ${Ey.toFixed(1)}, 0) V/m   |   B = (0, 0, ${Bz.toFixed(1)}) T (${Bz >= 0 ? '⊙ 出屏' : '⊗ 入屏'})`,
+          `漂移速度 v_d = E_y/B_z = ${pPos.vd.toFixed(3)} m/s (+x)   |   回旋半径 r_L = ${pPos.rL.toFixed(3)} m`,
+          pNeg
+            ? `对比: +q (青色, m=1.0) 与 -q (琥珀, m=1.35) 回旋方向相反，但引导中心速度 v_d 完全一致！`
+            : `矢量图例: 琥珀 F_e = qE | 青色 F_b = q(v×B) | 珊瑚 F_net | 白色 v`
+        ]);
+      }
+
+      // ==========================================================================
+      // 9. 模式二主物理视口渲染：3D 磁瓶与磁镜反射约束
+      // ==========================================================================
+      function project3D(x, y, z, w, h) {
+        // 将物理坐标 (x, y, z) 旋转到相机视角：
+        // 默认 yaw=0, pitch=0 时：水平屏幕轴为 +z (线圈左右分布)，竖直屏幕轴为 +y (径向 r)，+x 指向屏幕外
+        const cy = Math.cos(cam2.yaw);
+        const sy = Math.sin(cam2.yaw);
+        const cp = Math.cos(cam2.pitch);
+        const sp = Math.sin(cam2.pitch);
+
+        // 绕竖直 y 轴偏航 yaw
+        const z1 = z * cy - x * sy;
+        const x1 = z * sy + x * cy;
+        const y1 = y;
+
+        // 绕水平轴俯仰 pitch
+        const y2 = y1 * cp - x1 * sp;
+        const x2 = y1 * sp + x1 * cp;
+
+        const focal = 11.0;
+        const persp = focal / Math.max(2.5, focal - x2);
+        const baseScale = (Math.min(w * 0.56, h * 0.72) / 3.4) * cam2.zoom;
+
+        return {
+          sx: w * 0.5 + z1 * baseScale * persp,
+          sy: h * 0.52 - y2 * baseScale * persp,
+          depth: x2,
+          persp
+        };
+      }
+
+      function renderMirrorViewport(ctx, w, h) {
+        const an = getMirrorAnalytics();
+        const diag = getMirrorDiagnostics();
+        const { showFieldLines, showLossCone, showMirrorRings, showVectors3D, trail } = state.mirror;
+
+        // 1. 磁轴中心虚线 (z 轴)
+        const axL = project3D(0, 0, -COIL_L * 1.45, w, h);
+        const axR = project3D(0, 0, COIL_L * 1.45, w, h);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(axL.sx, axL.sy);
+        ctx.lineTo(axR.sx, axR.sy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2. 3D 磁感线簇 (严格满足磁通量守恒 r(z) = r_mid / √(1 + (z/Lm)²))
+        if (showFieldLines) {
+          const midRadii = [0.42, 0.85, 1.28];
+          const phiAngles = [0, Math.PI * 0.25, Math.PI * 0.5, Math.PI * 0.75, Math.PI, Math.PI * 1.25, Math.PI * 1.5, Math.PI * 1.75];
+
+          ctx.save();
+          midRadii.forEach((rMid, rIdx) => {
+            phiAngles.forEach((phi) => {
+              const cosP = Math.cos(phi);
+              const sinP = Math.sin(phi);
+              ctx.strokeStyle = rIdx === 1 ? 'rgba(0, 240, 255, 0.28)' : 'rgba(0, 240, 255, 0.14)';
+              ctx.lineWidth = rIdx === 1 ? 1.4 : 1.0;
+              ctx.beginPath();
+              const zSteps = 64;
+              for (let i = 0; i <= zSteps; i++) {
+                const zv = -COIL_L * 1.32 + (i / zSteps) * (COIL_L * 2.64);
+                const bzRatio = 1.0 + (zv * zv) / (an.Lm * an.Lm);
+                const rz = rMid / Math.sqrt(bzRatio);
+                const pt = project3D(rz * sinP, rz * cosP, zv, w, h);
+                if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+                else ctx.lineTo(pt.sx, pt.sy);
+              }
+              ctx.stroke();
+            });
+          });
+          ctx.restore();
+        }
+
+        // 3. 中平面 z = 0 临界损失锥透明锥体指示器 (珊瑚红 #ff4d6d)
+        if (showLossCone) {
+          const coneLen = 1.45;
+          const coneR = coneLen * Math.tan(an.alphaC);
+          const originP = project3D(0, 0, 0, w, h);
+
+          ctx.save();
+          [-1, 1].forEach((dir) => {
+            const zEnd = dir * coneLen;
+            const ringPts = [];
+            const segs = 36;
+            for (let i = 0; i <= segs; i++) {
+              const ang = (i / segs) * TWO_PI;
+              ringPts.push(project3D(coneR * Math.sin(ang), coneR * Math.cos(ang), zEnd, w, h));
+            }
+
+            // 填充半透明损失锥扇面
+            ctx.fillStyle = 'rgba(255, 77, 109, 0.08)';
+            ctx.beginPath();
+            ctx.moveTo(originP.sx, originP.sy);
+            ringPts.forEach((p) => ctx.lineTo(p.sx, p.sy));
+            ctx.closePath();
+            ctx.fill();
+
+            // 损失锥端环与母线
+            ctx.strokeStyle = 'rgba(255, 77, 109, 0.45)';
+            ctx.setLineDash([3, 3]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ringPts.forEach((p, idx) => {
+              if (idx === 0) ctx.moveTo(p.sx, p.sy);
+              else ctx.lineTo(p.sx, p.sy);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+          });
+
+          const lblP = project3D(0, coneR + 0.14, 0.95, w, h);
+          ctx.font = '600 10px ui-monospace, monospace';
+          ctx.fillStyle = '#ff4d6d';
+          ctx.textAlign = 'center';
+          ctx.fillText(`损失锥 α_c=${an.alphaCDeg.toFixed(1)}°`, lblP.sx, lblP.sy);
+          ctx.restore();
+        }
+
+        // 4. 理论磁镜反射面发光圆环 (±z_mirror)
+        if (showMirrorRings && an.isTrapped && an.zMirror !== null) {
+          const rMirrorRing = 1.35 / Math.sqrt(1.0 + (an.zMirror * an.zMirror) / (an.Lm * an.Lm));
+          [-1, 1].forEach((dir) => {
+            const zm = dir * an.zMirror;
+            draw3DCircleRing(ctx, zm, rMirrorRing, '#00e676', 2.0, [5, 3], w, h);
+            const lbl = project3D(0, rMirrorRing + 0.16, zm, w, h);
+            ctx.save();
+            ctx.font = '700 10px ui-monospace, monospace';
+            ctx.fillStyle = '#00e676';
+            ctx.textAlign = 'center';
+            ctx.fillText(`${dir > 0 ? '+' : '-'}z_mirror (${zm.toFixed(2)}m)`, lbl.sx, lbl.sy);
+            ctx.restore();
+          });
+        }
+
+        // 5. 两端超导磁镜线圈 (z = ±L, 琥珀金发光多匝线圈)
+        const rCoil = 1.48 / Math.sqrt(state.mirror.Rm);
+        [-1, 1].forEach((dir) => {
+          const zc = dir * COIL_L;
+          for (let offset = -0.07; offset <= 0.07; offset += 0.07) {
+            draw3DCircleRing(ctx, zc + offset, rCoil, '#ffb703', 2.8, [], w, h);
+          }
+          const lbl = project3D(0, rCoil + 0.22, zc, w, h);
+          ctx.save();
+          ctx.font = '700 10.5px ui-monospace, monospace';
+          ctx.fillStyle = '#ffb703';
+          ctx.textAlign = 'center';
+          ctx.fillText(`磁镜线圈 B_max=${(state.mirror.B0 * state.mirror.Rm).toFixed(1)}T`, lbl.sx, lbl.sy);
+          ctx.restore();
+        });
+
+        // 6. 3D 螺旋运动尾迹（颜色随轴向速率 |v∥| 连续渐变：反射点青蓝 -> 中平面琥珀/珊瑚红）
+        if (trail.length > 1) {
+          ctx.save();
+          ctx.lineCap = 'round';
+          for (let i = 1; i < trail.length; i++) {
+            const p0 = trail[i - 1];
+            const p1 = trail[i];
+            const s0 = project3D(p0.x, p0.y, p0.z, w, h);
+            const s1 = project3D(p1.x, p1.y, p1.z, w, h);
+
+            const ageAlpha = 0.18 + (i / trail.length) * 0.78;
+            const ratio = p1.vParRatio; // 0 (反射点) -> 1 (纯轴向高速)
+            const rCol = Math.round(0 + ratio * 255);
+            const gCol = Math.round(240 - ratio * 57);
+            const bCol = Math.round(255 - ratio * 252);
+
+            ctx.strokeStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${ageAlpha.toFixed(2)})`;
+            ctx.lineWidth = 1.4 + (i / trail.length) * 1.8;
+            ctx.beginPath();
+            ctx.moveTo(s0.sx, s0.sy);
+            ctx.lineTo(s1.sx, s1.sy);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // 7. 粒子本体与 3D 速度/洛伦兹力矢量
+        const pScr = project3D(diag.pos.x, diag.pos.y, diag.pos.z, w, h);
+        if (showVectors3D) {
+          const vTip = project3D(
+            diag.pos.x + diag.vel.x * 0.25,
+            diag.pos.y + diag.vel.y * 0.25,
+            diag.pos.z + diag.vel.z * 0.25,
+            w, h
+          );
+          drawArrow2D(ctx, pScr.sx, pScr.sy, vTip.sx, vTip.sy, '#f8fafc', 2.0, 'v');
+
+          const fMag = Math.hypot(diag.Fb.x, diag.Fb.y, diag.Fb.z);
+          if (fMag > 1e-4) {
+            const fScale = 0.45 / Math.sqrt(fMag);
+            const fTip = project3D(
+              diag.pos.x + diag.Fb.x * fScale,
+              diag.pos.y + diag.Fb.y * fScale,
+              diag.pos.z + diag.Fb.z * fScale,
+              w, h
+            );
+            drawArrow2D(ctx, pScr.sx, pScr.sy, fTip.sx, fTip.sy, '#ff4d6d', 2.0, 'F_b');
+          }
+        }
+
+        drawGlowingParticle(ctx, pScr.sx, pScr.sy, Math.max(6.5, 8.5 * pScr.persp), '#00f0ff', '+q');
+
+        // 8. 左上角视口 HUD
+        renderViewportOverlayHUD(ctx, [
+          `中平面 B₀ = ${state.mirror.B0.toFixed(2)} T   |   镜端 B_max = ${(state.mirror.B0 * state.mirror.Rm).toFixed(2)} T (R_m = ${state.mirror.Rm.toFixed(1)})`,
+          `损失锥临界角 α_c = ${an.alphaCDeg.toFixed(2)}°   |   当前投掷角 α(t) = ${diag.pitchDeg.toFixed(2)}°`,
+          `绝热不变量 μ = mv⊥²/(2B) = ${diag.mu.toFixed(4)}   |   局部回旋半径 r_L = ${diag.rL.toFixed(3)} m`
+        ]);
+      }
+
+      function draw3DCircleRing(ctx, zCenter, radius, color, lw, dash, w, h) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.beginPath();
+        const segs = 48;
+        for (let i = 0; i <= segs; i++) {
+          const ang = (i / segs) * TWO_PI;
+          const pt = project3D(radius * Math.sin(ang), radius * Math.cos(ang), zCenter, w, h);
+          if (i === 0) ctx.moveTo(pt.sx, pt.sy);
+          else ctx.lineTo(pt.sx, pt.sy);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderViewportOverlayHUD(ctx, lines) {
+        const bx = 14;
+        const by = 12;
+        const bw = 476;
+        const bh = 15 + lines.length * 17;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.86)';
+        drawRoundRect(ctx, bx, by, bw, bh, 8);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.32)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.font = '600 10.5px ui-monospace, monospace';
+        ctx.textAlign = 'left';
+        lines.forEach((txt, i) => {
+          ctx.fillStyle = i === 0 ? '#00f0ff' : (i === 1 ? '#00e676' : '#cbd5e1');
+          ctx.fillText(txt, bx + 10, by + 19 + i * 17);
+        });
+        ctx.restore();
+      }
+
+      function renderMainViewport() {
+        const { ctx, w, h } = setupHiDPICanvas(mainCanvas);
+        const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+        bg.addColorStop(0, '#0b1324');
+        bg.addColorStop(1, '#060a14');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        if (state.mode === 'drift') {
+          renderDriftViewport(ctx, w, h);
+        } else {
+          renderMirrorViewport(ctx, w, h);
+        }
+      }
+
+      // ==========================================================================
+      // 10. 底部三联同步遥测与相空间图表渲染
+      // ==========================================================================
+      function drawChartAxes(ctx, pad, plotW, plotH, xMin, xMax, yMin, yMax, zeroLineY = null) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 45, 74, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+
+        for (let i = 0; i <= 3; i++) {
+          const frac = i / 3;
+          const py = pad.top + plotH - frac * plotH;
+          const val = yMin + frac * (yMax - yMin);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(2), pad.left - 5, py + 3);
+        }
+
+        if (zeroLineY !== null && zeroLineY >= pad.top && zeroLineY <= pad.top + plotH) {
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+          ctx.beginPath();
+          ctx.moveTo(pad.left, zeroLineY);
+          ctx.lineTo(pad.left + plotW, zeroLineY);
+          ctx.stroke();
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.42)';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${xMin.toFixed(1)}`, pad.left + 10, pad.top + plotH + 14);
+        ctx.fillText(`${((xMin + xMax) * 0.5).toFixed(1)}`, pad.left + plotW * 0.5, pad.top + plotH + 14);
+        ctx.fillText(`${xMax.toFixed(1)}`, pad.left + plotW - 10, pad.top + plotH + 14);
+        ctx.restore();
+      }
+
+      function drawSeries(ctx, hist, toX, toYFn, color, lw = 2.0) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        hist.forEach((d, i) => {
+          const px = toX(d);
+          const py = toYFn(d);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        });
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderBottomCharts() {
+        const hist = state.history;
+        if (hist.length < 2) return;
+
+        const tMin = hist[0].t;
+        const tMax = Math.max(tMin + 0.5, hist[hist.length - 1].t);
+
+        if (state.mode === 'drift') {
+          // ---- Chart 1: vx(t), vy(t) 与 vd 基准虚线 ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart1Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            let yMin = Infinity, yMax = -Infinity;
+            hist.forEach((d) => {
+              yMin = Math.min(yMin, d.vx, d.vy, 0);
+              yMax = Math.max(yMax, d.vx, d.vy, d.vd);
+            });
+            const m = Math.max(0.3, (yMax - yMin) * 0.15);
+            yMin -= m; yMax += m;
+
+            const toX = (d) => pad.left + ((d.t - tMin) / (tMax - tMin)) * plotW;
+            const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+            drawChartAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax, toY(0));
+
+            // vd 绿色虚线
+            const vdY = toY(hist[hist.length - 1].vd);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(0, 230, 118, 0.55)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pad.left, vdY);
+            ctx.lineTo(pad.left + plotW, vdY);
+            ctx.stroke();
+            ctx.restore();
+
+            drawSeries(ctx, hist, toX, (d) => toY(d.vy), '#ffb703', 1.8);
+            drawSeries(ctx, hist, toX, (d) => toY(d.vx), '#00f0ff', 2.1);
+          }
+
+          // ---- Chart 2: Ek(t), U(t), Etot 能量守恒 ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart2Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            let yMin = Infinity, yMax = -Infinity;
+            hist.forEach((d) => {
+              yMin = Math.min(yMin, d.Ek, d.U, d.Etot);
+              yMax = Math.max(yMax, d.Ek, d.U, d.Etot);
+            });
+            const m = Math.max(0.3, (yMax - yMin) * 0.15);
+            yMin -= m; yMax += m;
+
+            const toX = (d) => pad.left + ((d.t - tMin) / (tMax - tMin)) * plotW;
+            const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+            drawChartAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax, toY(0));
+            drawSeries(ctx, hist, toX, (d) => toY(d.U), '#ffb703', 1.8);
+            drawSeries(ctx, hist, toX, (d) => toY(d.Ek), '#00f0ff', 1.8);
+            drawSeries(ctx, hist, toX, (d) => toY(d.Etot), '#00e676', 2.2);
+          }
+
+          // ---- Chart 3: 速度相空间速端图 (vx, vy) ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart3Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            const snap = getDriftSnapshot(state.t);
+            const p = snap.pPos;
+            const maxSpan = Math.max(1.2, Math.abs(p.vd) + p.vPerpPrime * 1.35);
+            const cxWorld = p.vd;
+            const cyWorld = 0.0;
+            const halfSpan = Math.max(1.0, p.vPerpPrime * 1.45, Math.abs(p.vd) * 1.25);
+
+            const sc = Math.min(plotW, plotH) / (2.0 * halfSpan);
+            const midPx = pad.left + plotW * 0.5;
+            const midPy = pad.top + plotH * 0.5;
+
+            const toPx = (vx) => midPx + (vx - cxWorld) * sc;
+            const toPy = (vy) => midPy - (vy - cyWorld) * sc;
+
+            // 相空间坐标轴
+            ctx.save();
+            ctx.strokeStyle = 'rgba(30, 45, 74, 0.6)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(pad.left, pad.top, plotW, plotH);
+
+            const zeroX = toPx(0);
+            const zeroY = toPy(0);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.32)';
+            ctx.beginPath();
+            if (zeroX >= pad.left && zeroX <= pad.left + plotW) {
+              ctx.moveTo(zeroX, pad.top);
+              ctx.lineTo(zeroX, pad.top + plotH);
+            }
+            ctx.moveTo(pad.left, zeroY);
+            ctx.lineTo(pad.left + plotW, zeroY);
+            ctx.stroke();
+
+            // 理论回旋圆虚线 (圆心 (vd, 0), 半径 v'⊥)
+            if (p.vPerpPrime > 0.02) {
+              ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+              ctx.setLineDash([3, 3]);
+              ctx.beginPath();
+              ctx.arc(midPx, midPy, p.vPerpPrime * sc, 0, TWO_PI);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            // 历史轨迹
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            hist.forEach((d, idx) => {
+              const sx = toPx(d.vx);
+              const sy = toPy(d.vy);
+              if (idx === 0) ctx.moveTo(sx, sy);
+              else ctx.lineTo(sx, sy);
+            });
+            ctx.stroke();
+
+            // 圆心 (vd, 0) 标记
+            ctx.fillStyle = '#00e676';
+            ctx.beginPath();
+            ctx.arc(midPx, midPy, 3.5, 0, TWO_PI);
+            ctx.fill();
+
+            // 当前相点
+            const curSx = toPx(p.vx);
+            const curSy = toPy(p.vy);
+            ctx.fillStyle = '#ff4d6d';
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(curSx, curSy, 4.5, 0, TWO_PI);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        } else {
+          // ======================== 模式二底部三联图 ========================
+          // ---- Chart 1: z(t) 与 B(z(t)) + ±z_mirror 虚线 ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart1Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            const an = getMirrorAnalytics();
+            const zBound = Math.max(COIL_L * 1.15, an.isTrapped ? an.zMirror * 1.25 : COIL_L * 1.6);
+            const toX = (d) => pad.left + ((d.t - tMin) / (tMax - tMin)) * plotW;
+            const toYZ = (zv) => pad.top + plotH * 0.5 - (zv / zBound) * (plotH * 0.46);
+            const maxB = state.mirror.B0 * state.mirror.Rm * 1.1;
+            const toYB = (bv) => pad.top + plotH - (bv / maxB) * plotH;
+
+            drawChartAxes(ctx, pad, plotW, plotH, tMin, tMax, -zBound, zBound, toYZ(0));
+
+            if (an.isTrapped && an.zMirror !== null) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(0, 230, 118, 0.55)';
+              ctx.setLineDash([4, 3]);
+              [-an.zMirror, an.zMirror].forEach((zm) => {
+                const py = toYZ(zm);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, py);
+                ctx.lineTo(pad.left + plotW, py);
+                ctx.stroke();
+              });
+              ctx.restore();
+            }
+
+            drawSeries(ctx, hist, toX, (d) => toYB(d.Bmag), '#ffb703', 1.6);
+            drawSeries(ctx, hist, toX, (d) => toYZ(d.z), '#00f0ff', 2.2);
+          }
+
+          // ---- Chart 2: v∥(t), v⊥(t) 与守恒总速率 |v| ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart2Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            const maxV = state.mirror.v0 * 1.25;
+            const toX = (d) => pad.left + ((d.t - tMin) / (tMax - tMin)) * plotW;
+            const toY = (v) => pad.top + plotH * 0.5 - (v / maxV) * (plotH * 0.46);
+
+            drawChartAxes(ctx, pad, plotW, plotH, tMin, tMax, -maxV, maxV, toY(0));
+            drawSeries(ctx, hist, toX, (d) => toY(d.vPar), '#ffb703', 1.8);
+            drawSeries(ctx, hist, toX, (d) => toY(d.vPerp), '#00f0ff', 1.9);
+            drawSeries(ctx, hist, toX, (d) => toY(d.vMag), '#f8fafc', 2.0);
+          }
+
+          // ---- Chart 3: 绝热不变量 μ(t) = mv⊥² / (2B) 与 μ0 虚线对比 ----
+          {
+            const { ctx, w, h } = setupHiDPICanvas(chart3Canvas);
+            const pad = { top: 16, right: 14, bottom: 24, left: 46 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            ctx.fillStyle = '#060a14';
+            ctx.fillRect(0, 0, w, h);
+
+            const mu0 = state.mirror.mu0;
+            const span = Math.max(0.05, mu0 * 0.35);
+            const yMin = Math.max(0, mu0 - span);
+            const yMax = mu0 + span;
+
+            const toX = (d) => pad.left + ((d.t - tMin) / (tMax - tMin)) * plotW;
+            const toY = (v) => pad.top + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+
+            drawChartAxes(ctx, pad, plotW, plotH, tMin, tMax, yMin, yMax);
+
+            // 初始 μ0 虚线基准
+            const mu0Y = toY(mu0);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255, 183, 3, 0.65)';
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(pad.left, mu0Y);
+            ctx.lineTo(pad.left + plotW, mu0Y);
+            ctx.stroke();
+            ctx.restore();
+
+            drawSeries(ctx, hist, toX, (d) => toY(d.mu), '#00e676', 2.2);
+          }
+        }
+      }
+
+      function renderAll() {
+        syncDynamicTextAndMetrics();
+        renderMainViewport();
+        renderBottomCharts();
+      }
+
+      // ==========================================================================
+      // 11. 动画时间步进与交互事件绑定
+      // ==========================================================================
+      function advanceSimulation(dtSim) {
+        if (dtSim <= 0) return;
+        if (state.mode === 'drift') {
+          state.t += dtSim;
+        } else {
+          stepMirrorBoris(dtSim);
+        }
+        state.histAccum += dtSim;
+        recordTelemetrySample(false);
+      }
+
+      function setPlayState(playing) {
+        state.isPlaying = playing;
+        playIcon.textContent = playing ? '❚❚' : '▶';
+        playText.textContent = playing ? '暂停' : '播放';
+      }
+
+      function animateLoop(timestamp) {
+        try {
+          if (state.lastFrameTime === null) {
+            state.lastFrameTime = timestamp;
+          }
+          const rawDt = (timestamp - state.lastFrameTime) / 1000.0;
+          state.lastFrameTime = timestamp;
+          const dt = Math.min(rawDt, 0.05);
+
+          if (state.isPlaying) {
+            advanceSimulation(dt * state.speed);
+          }
+
+          renderAll();
+        } catch (err) {
+          console.error('电磁场粒子仿真循环异常:', err);
+        }
+        requestAnimationFrame(animateLoop);
+      }
+
+      tabMode1.addEventListener('click', () => {
+        if (state.mode === 'drift') return;
+        state.mode = 'drift';
+        buildSidebarForMode();
+        resetCurrentSimulation();
+        setPlayState(true);
+      });
+
+      tabMode2.addEventListener('click', () => {
+        if (state.mode === 'mirror') return;
+        state.mode = 'mirror';
+        buildSidebarForMode();
+        resetCurrentSimulation();
+        setPlayState(true);
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        setPlayState(!state.isPlaying);
+      });
+
+      stepBtn.addEventListener('click', () => {
+        setPlayState(false);
+        advanceSimulation(0.03);
+        renderAll();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        resetCurrentSimulation();
+        setPlayState(true);
+      });
+
+      // 主视口鼠标/触摸拖拽与滚轮缩放
+      mainCanvas.addEventListener('pointerdown', (e) => {
+        pointer.isDown = true;
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+        mainCanvas.setPointerCapture(e.pointerId);
+      });
+
+      mainCanvas.addEventListener('pointermove', (e) => {
+        if (!pointer.isDown) return;
+        const dx = e.clientX - pointer.lastX;
+        const dy = e.clientY - pointer.lastY;
+        pointer.lastX = e.clientX;
+        pointer.lastY = e.clientY;
+
+        if (state.mode === 'drift') {
+          const scale = 68.0 * cam1.zoom;
+          cam1.panX += dx / scale;
+          cam1.panY += dy / scale;
+        } else {
+          cam2.yaw += dx * 0.007;
+          cam2.pitch = Math.max(-1.35, Math.min(1.35, cam2.pitch + dy * 0.007));
+        }
+
+        if (!state.isPlaying) renderMainViewport();
+      });
+
+      mainCanvas.addEventListener('pointerup', (e) => {
+        if (!pointer.isDown) return;
+        pointer.isDown = false;
+        mainCanvas.releasePointerCapture(e.pointerId);
+      });
+
+      mainCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        if (state.mode === 'drift') {
+          cam1.zoom = Math.max(0.35, Math.min(3.5, cam1.zoom * factor));
+        } else {
+          cam2.zoom = Math.max(0.45, Math.min(3.2, cam2.zoom * factor));
+        }
+        if (!state.isPlaying) renderMainViewport();
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          playPauseBtn.click();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        renderAll();
+      });
+
+      window.onload = function () {
+        buildSidebarForMode();
+        resetCurrentSimulation();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,3149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>广义相对论：史瓦西黑洞测地线与引力透镜实验室</title>
+  <style>
+    /* ==========================================================================
+       1. 深空天体物理实验室视觉设计令牌 (Zero-Dependency)
+       ========================================================================== */
+    :root {
+      --bg-void: #060913;
+      --bg-panel: #0d1324;
+      --bg-panel-glass: rgba(13, 19, 36, 0.92);
+      --bg-sub: rgba(6, 10, 22, 0.88);
+      --border-dim: #1e293b;
+      --border-glow: rgba(56, 189, 248, 0.45);
+
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --c-cyan: #38bdf8;      /* GR 光子/轨迹 & ISCO */
+      --c-amber: #f59e0b;     /* 光子球层 & 吸积光晕 & 临界光线 */
+      --c-coral: #fb7185;     /* 视界捕获 & 下侧光线 & 强场势垒 */
+      --c-emerald: #34d399;   /* 能量能级 & 时间膨胀 & 爱因斯坦环 */
+      --c-violet: #a78bfa;    /* 牛顿经典力学对照轨迹 */
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow-card: 0 18px 42px -12px rgba(2, 6, 23, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-void);
+      background-image:
+        radial-gradient(circle at 14% 0%, rgba(56, 189, 248, 0.09) 0%, transparent 42%),
+        radial-gradient(circle at 86% 6%, rgba(245, 158, 11, 0.08) 0%, transparent 40%),
+        linear-gradient(180deg, #060913 0%, #090e1d 60%, #0d1428 100%);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .math-i {
+      font-family: "Times New Roman", Georgia, serif;
+      font-style: italic;
+    }
+
+    /* 数学分式与根式排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.84em;
+      line-height: 1.05;
+    }
+    .frac > span:first-child {
+      border-bottom: 1px solid currentColor;
+      padding: 0 3px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 3px 0;
+    }
+
+    .sqrt-box {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+    .sqrt-inner {
+      border-top: 1px solid currentColor;
+      padding: 1px 3px 0;
+      margin-left: 1px;
+    }
+
+    /* ==========================================================================
+       2. 顶部天体物理实验室导航栏
+       ========================================================================== */
+    .topbar {
+      background: rgba(6, 9, 19, 0.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-dim);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .topbar-inner {
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: radial-gradient(circle at center, #000000 32%, rgba(245, 158, 11, 0.55) 58%, rgba(56, 189, 248, 0.25) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .lab-badge {
+      font-size: 0.69rem;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--c-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .header-formulas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .hf-pill {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 4px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .hf-pill.highlight {
+      border-color: rgba(245, 158, 11, 0.42);
+      background: linear-gradient(145deg, #0d1324, #1e1810);
+    }
+
+    .hf-label {
+      font-size: 0.64rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .hf-pill.highlight .hf-label {
+      color: var(--c-amber);
+    }
+
+    .hf-math {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       3. 三区响应式工作台网格 (左侧 348px 控制栏 + 右侧主时空视口 & 三联遥测)
+       ========================================================================== */
+    .workspace-shell {
+      max-width: 1700px;
+      margin: 0 auto;
+      padding: 14px 18px 26px;
+      display: grid;
+      grid-template-columns: 348px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .workspace-shell {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .workspace-shell {
+        padding: 10px 10px 22px;
+      }
+      .topbar-inner {
+        padding: 9px 12px;
+      }
+    }
+
+    .sidebar-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .main-stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--bg-panel-glass);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .led-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      box-shadow: 0 0 8px var(--c-cyan);
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       4. 模式切换、预设按钮、粒子类型切换、滑块与理论卡片
+       ========================================================================== */
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-sub);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-dim);
+      margin-bottom: 10px;
+    }
+
+    .mode-tab {
+      padding: 7px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    .mode-tab:hover {
+      color: #f8fafc;
+      background: rgba(30, 41, 59, 0.6);
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(245, 158, 11, 0.14));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 2px 12px rgba(56, 189, 248, 0.16);
+    }
+
+    .preset-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn {
+      width: 100%;
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+      color: var(--text-secondary);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .preset-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      background: rgba(17, 26, 48, 0.95);
+    }
+
+    .preset-btn.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.16), rgba(245, 158, 11, 0.08));
+      border-color: var(--c-cyan);
+      color: #ffffff;
+      box-shadow: inset 3px 0 0 var(--c-cyan);
+    }
+
+    .preset-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .preset-desc {
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+      line-height: 1.32;
+    }
+
+    .preset-tag {
+      font-size: 0.63rem;
+      font-weight: 700;
+      color: var(--c-amber);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+
+    /* 粒子类型切换 (光子 κ=0 vs 有质量质点 κ=1) */
+    .kappa-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .kappa-btn {
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .kappa-btn.active {
+      border-color: var(--c-amber);
+      background: rgba(245, 158, 11, 0.16);
+      color: #ffffff;
+    }
+
+    .sliders-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 10px;
+    }
+
+    .slider-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    @media (max-width: 400px) {
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .slider-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-md);
+      padding: 6px 9px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+      font-size: 0.72rem;
+      gap: 4px;
+    }
+
+    .slider-label {
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+
+    .slider-badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      background: rgba(56, 189, 248, 0.11);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 5px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      background: #1e293b;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--c-cyan);
+      border: 2px solid #060913;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    /* 控制按钮栏 */
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr 0.85fr 0.95fr;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .ctrl-btn {
+      min-height: 33px;
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-dim);
+      background: #0d1324;
+      color: var(--text-primary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--c-cyan);
+      background: #15213d;
+    }
+
+    .ctrl-btn.primary {
+      background: linear-gradient(135deg, #0284c7, #0ea5e9);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.22);
+    }
+
+    .ctrl-btn.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    /* 图层开关 */
+    .toggles-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.73rem;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .vec-tag {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .switch-pill {
+      position: relative;
+      width: 34px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .switch-pill input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      transition: 0.2s;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: 0.2s;
+    }
+
+    .switch-pill input:checked + .switch-track {
+      background: rgba(56, 189, 248, 0.25);
+      border-color: var(--c-cyan);
+    }
+
+    .switch-pill input:checked + .switch-track::after {
+      transform: translateX(16px);
+      background: var(--c-cyan);
+    }
+
+    /* 可折叠理论与公式卡片 */
+    .collapse-btn {
+      background: transparent;
+      border: 1px solid var(--border-dim);
+      color: var(--text-secondary);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 0.66rem;
+      cursor: pointer;
+    }
+    .collapse-btn:hover {
+      border-color: var(--c-cyan);
+      color: #ffffff;
+    }
+
+    .formula-box {
+      background: linear-gradient(160deg, rgba(6, 10, 22, 0.96), rgba(14, 24, 46, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+
+    .formula-box.hidden {
+      display: none;
+    }
+
+    .fb-section {
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.18);
+    }
+
+    .fb-section:last-child {
+      padding-bottom: 0;
+      margin-bottom: 0;
+      border-bottom: none;
+    }
+
+    .fb-tag {
+      font-size: 0.67rem;
+      font-weight: 700;
+      color: var(--c-cyan);
+      margin-bottom: 2px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .fb-eq {
+      font-size: 0.78rem;
+      color: #f8fafc;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .gr-highlight {
+      color: var(--c-coral);
+      background: rgba(251, 113, 133, 0.14);
+      padding: 0 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(251, 113, 133, 0.35);
+    }
+
+    .fb-note {
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .metric-cell {
+      background: var(--bg-sub);
+      border: 1px solid var(--border-dim);
+      border-radius: var(--radius-sm);
+      padding: 6px 8px;
+    }
+
+    .metric-k {
+      font-size: 0.64rem;
+      color: var(--text-secondary);
+    }
+
+    .metric-v {
+      font-size: 0.83rem;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 1px;
+    }
+
+    .metric-sub {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ==========================================================================
+       5. 中央时空主视口与底部三联同步遥测图表
+       ========================================================================== */
+    .viewport-header-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.14);
+      color: var(--c-emerald);
+    }
+
+    .status-pill.warning {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--c-amber);
+    }
+
+    .status-pill.captured {
+      border-color: rgba(251, 113, 133, 0.55);
+      background: rgba(251, 113, 133, 0.16);
+      color: var(--c-coral);
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.69rem;
+      color: var(--text-secondary);
+    }
+
+    .leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .leg-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--border-dim);
+      background: #04070f;
+    }
+
+    #mainSpacetimeCanvas {
+      display: block;
+      width: 100%;
+      height: 500px;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    @media (max-width: 900px) {
+      #mainSpacetimeCanvas {
+        height: 410px;
+      }
+    }
+
+    .viewport-toolbar {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .mini-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-dim);
+      background: #0d1324;
+      color: #cbd5e1;
+      font-size: 0.69rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover,
+    .mini-btn.active {
+      border-color: var(--c-cyan);
+      color: #ffffff;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    /* 底部三联同步遥测图表 */
+    .bottom-charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1280px) {
+      .bottom-charts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      .bottom-charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-canvas {
+      display: block;
+      width: 100%;
+      height: 220px;
+    }
+
+    .chart-foot {
+      margin-top: 6px;
+      font-size: 0.67rem;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 顶部标题栏与史瓦西黑洞核心公式摘要 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="9.5" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="2.5 2" />
+            <circle cx="12" cy="12" r="6.5" stroke="#f59e0b" stroke-width="1.8" />
+            <circle cx="12" cy="12" r="4.2" fill="#000000" stroke="#fb7185" stroke-width="1.2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>广义相对论：史瓦西黑洞测地线与引力透镜实验室</span>
+            <span class="lab-badge">RK4 自适应弯曲时空积分器 · G = c = 1 几何单位制</span>
+          </div>
+          <div class="brand-sub">
+            事件视界 r<sub>s</sub> = 2M · 光子球层 r<sub>ph</sub> = 3M · 最内稳定圆轨道 r<sub>ISCO</sub> = 6M · 临界瞄准参数 b<sub>crit</sub> = 3&radic;3M
+          </div>
+        </div>
+      </div>
+
+      <div class="header-formulas">
+        <div class="hf-pill highlight">
+          <div class="hf-label">史瓦西径向测地线方程 (含 GR 强场项)</div>
+          <div class="hf-math">
+            <span class="frac"><span>d&sup2;<i class="math-i">r</i></span><span>d<i class="math-i">&lambda;</i>&sup2;</span></span> =
+            &minus;<span class="frac"><span><i class="math-i">&kappa;M</i></span><span><i class="math-i">r</i>&sup2;</span></span> +
+            <span class="frac"><span><i class="math-i">L</i>&#771;&sup2;</span><span><i class="math-i">r</i>&sup3;</span></span>
+            <span style="color:var(--c-coral);">&minus; <span class="frac"><span>3<i class="math-i">ML</i>&#771;&sup2;</span><span><i class="math-i">r</i><sup>4</sup></span></span></span>
+          </div>
+        </div>
+        <div class="hf-pill">
+          <div class="hf-label">引力时间膨胀 &amp; 临界瞄准参数</div>
+          <div class="hf-math">
+            <span class="frac"><span>d<i class="math-i">&tau;</i></span><span>d<i class="math-i">t</i></span></span> =
+            <span class="sqrt-box">&radic;<span class="sqrt-inner">1 &minus; <span class="frac"><span>2<i class="math-i">M</i></span><span><i class="math-i">r</i></span></span></span></span>, &nbsp;
+            <i class="math-i">b</i><sub>crit</sub> = 3<span class="sqrt-box">&radic;<span class="sqrt-inner">3</span></span><i class="math-i">M</i> &approx; 5.196<i class="math-i">M</i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 三区响应式主工作台 -->
+  <div class="workspace-shell">
+    <!-- 左区：模式切换 + 预设 + 参数控制 + 理论方程卡片 -->
+    <aside class="sidebar-col">
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot"></span>
+            <span>实验模式与弯曲时空参数</span>
+          </div>
+          <span class="mono" style="font-size:0.69rem;color:var(--c-cyan);" id="lambdaBadge">&lambda; = 0.00 M</span>
+        </div>
+
+        <!-- 模式切换器 -->
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tabGeodesic" data-mode="geodesic">
+            模式一：单粒子/光子<br />测地线动力学
+          </button>
+          <button type="button" class="mode-tab" id="tabLensing" data-mode="lensing">
+            模式二：引力透镜光线追迹<br />与爱因斯坦环
+          </button>
+        </div>
+
+        <!-- 6 大经典相对论预设 -->
+        <div class="preset-stack" id="presetContainer"></div>
+
+        <!-- 粒子类型切换 (模式一显示) -->
+        <div class="kappa-switch" id="kappaSwitchBox">
+          <button type="button" class="kappa-btn active" id="btnPhoton" data-kappa="0">
+            光子 (零测地线 &kappa; = 0)
+          </button>
+          <button type="button" class="kappa-btn" id="btnMassive" data-kappa="1">
+            有质量质点 (类时 &kappa; = 1)
+          </button>
+        </div>
+
+        <!-- 参数滑块区域 -->
+        <div class="sliders-stack" id="slidersContainer"></div>
+
+        <!-- 播放与步进控制按钮 -->
+        <div class="btn-row">
+          <button type="button" class="ctrl-btn primary" id="playPauseBtn">
+            <span id="playIcon">❚❚</span>
+            <span id="playText">暂停</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="stepBtn">
+            <span>⏭</span>
+            <span>单步</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="resetBtn">
+            <span>↺</span>
+            <span>重置</span>
+          </button>
+          <button type="button" class="ctrl-btn" id="clearTrailsBtn">
+            <span>✕</span>
+            <span>清轨迹</span>
+          </button>
+        </div>
+
+        <!-- 视觉参考图层开关 -->
+        <div class="toggles-group">
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#a78bfa;"></i>显示牛顿万有引力对照轨迹 (虚线)</span>
+            <span class="switch-pill"><input type="checkbox" id="tgNewton" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#38bdf8;"></i>显示时空曲率嵌入网格 (Flamm 投影)</span>
+            <span class="switch-pill"><input type="checkbox" id="tgGrid" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#f59e0b;"></i>显示特征半径 (r<sub>s</sub>=2M, r<sub>ph</sub>=3M, r<sub>ISCO</sub>=6M)</span>
+            <span class="switch-pill"><input type="checkbox" id="tgRadii" checked /><span class="switch-track"></span></span>
+          </label>
+          <label class="toggle-row">
+            <span><i class="vec-tag" style="background:#fb7185;"></i>显示瞬时切向速度与有效引力矢量</span>
+            <span class="switch-pill"><input type="checkbox" id="tgVectors" checked /><span class="switch-track"></span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 理论方程与实时物理遥测卡片 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+            <span>史瓦西度规与测地线解析理论</span>
+          </div>
+          <button type="button" class="collapse-btn" id="toggleTheoryBtn">折叠公式</button>
+        </div>
+
+        <div class="formula-box" id="formulaBox">
+          <div class="fb-section">
+            <div class="fb-tag"><span>1. 史瓦西静态球对称度规 (Schwarzschild Metric)</span><span class="mono">G = c = 1</span></div>
+            <div class="fb-eq mono" style="font-size:0.71rem;">
+              ds&sup2; = &minus;(1 &minus; <span class="frac"><span>2M</span><span>r</span></span>)dt&sup2; + (1 &minus; <span class="frac"><span>2M</span><span>r</span></span>)<sup>&minus;1</sup>dr&sup2; + r&sup2;d&Omega;&sup2;
+            </div>
+          </div>
+          <div class="fb-section">
+            <div class="fb-tag"><span>2. 径向测地线与有效势阱 V<sub>eff</sub>(r)</span><span class="mono">&kappa; = 0 光子 / 1 质点</span></div>
+            <div class="fb-eq" style="font-size:0.75rem;">
+              <span class="frac"><span>d&sup2;<i class="math-i">r</i></span><span>d<i class="math-i">&lambda;</i>&sup2;</span></span> =
+              &minus;<span class="frac"><span><i class="math-i">&kappa;M</i></span><span><i class="math-i">r</i>&sup2;</span></span> +
+              <span class="frac"><span><i class="math-i">L</i>&#771;&sup2;</span><span><i class="math-i">r</i>&sup3;</span></span>
+              <span class="gr-highlight">&minus; <span class="frac"><span>3<i class="math-i">ML</i>&#771;&sup2;</span><span><i class="math-i">r</i><sup>4</sup></span></span></span>
+            </div>
+            <div class="fb-note">红框 <b class="mono">-3ML&#771;&sup2;/r<sup>4</sup></b> 项是广义相对论超越牛顿引力的核心非线性项：它在强场区产生 r=3M 光子势垒与水星近日点额外进动。</div>
+          </div>
+          <div class="fb-section">
+            <div class="fb-tag"><span>3. 三大特征半径与临界瞄准参数</span><span class="mono">强场阈值</span></div>
+            <div class="fb-eq mono" style="font-size:0.72rem;">
+              r<sub>s</sub> = 2M &nbsp;|&nbsp; r<sub>ph</sub> = 3M &nbsp;|&nbsp; r<sub>ISCO</sub> = 6M &nbsp;|&nbsp; b<sub>crit</sub> = 3&radic;3M
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metricsGrid"></div>
+      </section>
+    </aside>
+
+    <!-- 右侧主舞台：中央弯曲时空主视口 + 底部三联同步遥测图表 -->
+    <main class="main-stage-col">
+      <!-- 中央主时空视口 -->
+      <section class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="led-dot" style="background:var(--c-amber);box-shadow:0 0 8px var(--c-amber);"></span>
+            <span id="viewportTitle">史瓦西黑洞弯曲时空与测地线动力学主视口</span>
+          </div>
+          <div class="viewport-header-right">
+            <span class="status-pill" id="orbitalStatusBadge">自由逃逸 / 引力偏折</span>
+            <div class="legend-bar" id="viewportLegend">
+              <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>GR 测地线</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#a78bfa;"></i>牛顿对照 (虚线)</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;"></i>光子球 3M</span>
+              <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>视界 2M</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="mainSpacetimeCanvas"></canvas>
+        </div>
+
+        <div class="viewport-toolbar">
+          <span id="viewportHint">交互提示：拖动绿色发射瞄准手柄调节 b 或 r₀ · 点击画布任意空白处向黑洞发射测试光子 · 滚轮缩放视野</span>
+          <div class="mini-actions" id="viewportQuickActions">
+            <button type="button" class="mini-btn" id="btnZoomIn">放大 (+)</button>
+            <button type="button" class="mini-btn" id="btnZoomOut">缩小 (&minus;)</button>
+            <button type="button" class="mini-btn" id="btnResetView">重置视野</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部三联同步遥测图表 -->
+      <section class="bottom-charts-grid">
+        <!-- Chart 1: 有效势阱 V_eff(r) 与能量能级 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot"></span>
+              <span>有效势阱 V<sub>eff</sub>(r) 与能量能级</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-amber);" id="chart1Badge">势垒峰 r = 3M</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart1Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart1Desc">青线为 GR 有效势，紫虚线为牛顿有效势，绿线为粒子能量能级</span>
+            <span class="mono" style="color:var(--c-emerald);" id="chart1Note">E_eff = 0.000</span>
+          </div>
+        </div>
+
+        <!-- Chart 2: 径向坐标演化 r(λ) -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-violet);box-shadow:0 0 8px var(--c-violet);"></span>
+              <span>径向坐标演化 r(&lambda;) (GR vs 牛顿)</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-cyan);" id="chart2Badge">近日点进动对比</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart2Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart2Desc">青线为广义相对论径向距离 r(&lambda;)，紫虚线为牛顿经典轨道</span>
+            <span class="mono" style="color:var(--c-cyan);" id="chart2Note">r = 15.0 M</span>
+          </div>
+        </div>
+
+        <!-- Chart 3: 引力时间膨胀 dτ/dt = √(1 - 2M/r) 与红移因子 -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">
+              <span class="led-dot" style="background:var(--c-emerald);box-shadow:0 0 8px var(--c-emerald);"></span>
+              <span>引力时间膨胀 d&tau;/dt 与红移因子</span>
+            </div>
+            <span class="mono" style="font-size:0.67rem;color:var(--c-coral);" id="chart3Badge">视界处 d&tau;/dt &rarr; 0</span>
+          </div>
+          <div class="canvas-shell">
+            <canvas id="chart3Canvas" class="chart-canvas"></canvas>
+          </div>
+          <div class="chart-foot">
+            <span id="chart3Desc">绿线为局部固有时流逝率 &radic;(1&minus;2M/r)，珊瑚线为引力红移 1+z</span>
+            <span class="mono" style="color:var(--c-emerald);" id="chart3Note">d&tau;/dt = 0.931</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 广义相对论：史瓦西黑洞测地线与引力透镜实验室 (Zero-Dependency)
+     * 物理与数值内核：
+     *   1. 史瓦西径向测地线方程 (几何单位制 G = c = 1):
+     *      dr/dλ = vr
+     *      dvr/dλ = -κM/r² + L̃²/r³ - 3ML̃²/r⁴
+     *      dφ/dλ = L̃/r²
+     *      dt/dλ = Ẽ / (1 - 2M/r)
+     *   2. 四阶龙格-库塔 (RK4) 积分器，近视界 r -> 2M 自适应步长加密。
+     *   3. 同步积分牛顿对照轨道 (-κM/r² + L̃²/r³)，直观量化近日点进动与额外光线偏折。
+     *   4. 模式二：25 束平行光线精确测地线追迹 + 可拖拽背景光源 + 实时爱因斯坦环望远镜视场。
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const TWO_PI = Math.PI * 2.0;
+      const RAD2DEG = 180.0 / Math.PI;
+      const SQRT3 = Math.sqrt(3.0);
+
+      // ==========================================================================
+      // 1. 全局实验状态与 6 大经典相对论预设
+      // ==========================================================================
+      const state = {
+        mode: 'geodesic', // 'geodesic' | 'lensing'
+        preset: 'photon_whirl',
+        isPlaying: true,
+        speed: 1.0,
+        maxTrail: 650,
+        lastFrameTime: null,
+
+        // 物理参数 (G = c = 1)
+        M: 1.0,
+        kappa: 0,         // 0 = 光子 (零测地线), 1 = 有质量质点 (类时测地线)
+        b: 5.202,         // 光子瞄准参数 b = L̃ / Ẽ (单位: M)
+        Ltilde: 3.65,     // 有质量质点比角动量 L̃ (单位: M)
+        r0: 14.0,         // 有质量质点初始径向距离 r0 (单位: M)
+        vr0: 0.0,         // 有质量质点初始径向速度 dr/dλ
+
+        // 图层开关
+        showNewton: true,
+        showGrid: true,
+        showRadii: true,
+        showVectors: true,
+
+        // 视角缩放与平移 (以 M 为单位的半视场宽度)
+        viewRadiusM: 17.5,
+        panX: 0.0,
+        panY: 0.0,
+
+        // 模式一：GR 主粒子与牛顿对照粒子状态
+        lambda: 0.0,
+        gr: {
+          r: 15.0,
+          phi: Math.PI,
+          vr: -0.9,
+          tCoord: 0.0,
+          tauProper: 0.0,
+          L: 5.202,
+          E: 1.0,
+          phi0: Math.PI,
+          status: 'active', // 'active' | 'captured' | 'escaped'
+          trail: []         // [{ x, y, r, phi }]
+        },
+        newton: {
+          r: 15.0,
+          phi: Math.PI,
+          vr: -0.9,
+          L: 5.202,
+          status: 'active',
+          trail: []
+        },
+        extraPhotons: [], // 用户点击画布发射的额外测试光子束
+
+        // 模式二：引力透镜 25 束平行光线与可拖拽背景光源
+        lensing: {
+          rays: [],
+          sourceX: -14.5, // 背景光源坐标 (单位: M)
+          sourceY: 0.0,   // y = 0 时完全对齐光轴，产生完美爱因斯坦环
+          obsX: 15.0,     // 观测者望远镜轴向位置
+          deflectionTable: [] // 精确 RK4 偏折角查询表 [{ b, alpha }]
+        },
+
+        // 底部三联遥测历史记录
+        history: [],
+        histAccum: 0.0,
+
+        // 恒星背景缓存
+        stars: []
+      };
+
+      const PRESETS = [
+        {
+          id: 'photon_whirl',
+          mode: 'geodesic',
+          name: '1. 光子球层临界掠过 (b ≈ 3√3M)',
+          desc: 'b = 5.202M 贴近临界值 5.196M，光子绕 r=3M 旋转近两圈后逃逸',
+          tag: '光子球掠过',
+          M: 1.0, kappa: 0, b: 5.202, viewRadiusM: 16.5
+        },
+        {
+          id: 'photon_capture',
+          mode: 'geodesic',
+          name: '2. 光子坠入事件视界 (b < 3√3M)',
+          desc: 'b = 4.82M 越过光子球势垒峰值，螺旋坠入 r_s = 2M 事件视界',
+          tag: '视界捕获',
+          M: 1.0, kappa: 0, b: 4.82, viewRadiusM: 16.0
+        },
+        {
+          id: 'mercury_precession',
+          mode: 'geodesic',
+          name: '3. 水星式近日点强进动 (类时轨道)',
+          desc: 'L̃ = 3.65M, r₀ = 14M · GR 玫瑰花结强烈进动 vs 牛顿封闭椭圆',
+          tag: '近日点进动',
+          M: 1.0, kappa: 1, Ltilde: 3.65, r0: 14.0, vr0: 0.0, viewRadiusM: 16.5
+        },
+        {
+          id: 'zoom_whirl',
+          mode: 'geodesic',
+          name: '4. 极端强场 Zoom-Whirl 轨道',
+          desc: '高偏心率质点俯冲至 r ≈ 4.4M 疾速盘旋两周后再向外抛射',
+          tag: 'Zoom-Whirl',
+          M: 1.0, kappa: 1, Ltilde: 3.745, r0: 21.5, vr0: -0.066, viewRadiusM: 23.0
+        },
+        {
+          id: 'isco_plunge',
+          mode: 'geodesic',
+          name: '5. ISCO 最内稳定圆轨道失稳坠落',
+          desc: 'r₀ = 5.85M < r_ISCO(6M)，势阱极小值消失，质点直接螺旋坠落',
+          tag: 'ISCO 失稳',
+          M: 1.0, kappa: 1, Ltilde: 3.42, r0: 5.85, vr0: -0.015, viewRadiusM: 11.5
+        },
+        {
+          id: 'einstein_ring',
+          mode: 'lensing',
+          name: '6. 平行光束引力透镜与爱因斯坦环',
+          desc: '25 束平行光线绕黑洞弯曲会聚，可拖动背景恒星观测爱因斯坦环',
+          tag: '爱因斯坦环',
+          M: 1.0, viewRadiusM: 17.5
+        }
+      ];
+
+      // 生成确定性深空背景星表
+      function initStarfield() {
+        const stars = [];
+        let seed = 133742;
+        const rand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 190; i++) {
+          stars.push({
+            nx: rand(),
+            ny: rand(),
+            size: 0.6 + rand() * 1.5,
+            alpha: 0.25 + rand() * 0.65,
+            tint: rand() > 0.82 ? '#bae6fd' : (rand() > 0.88 ? '#fde68a' : '#e2e8f0')
+          });
+        }
+        state.stars = stars;
+      }
+
+      // ==========================================================================
+      // 2. 广义相对论有效势与 RK4 测地线积分引擎
+      // ==========================================================================
+
+      /**
+       * 计算有效势阱值：
+       * - 光子 (κ = 0): 返回无量纲有效势 V_eff,γ(r) = (1 / (2r²)) * (1 - 2M/r)，峰值在 r=3M 处为 1/(54M²) = 1/(2 b_crit²)
+       * - 质点 (κ = 1): 返回单位质量有效势 V_eff(r) = -M/r + L̃²/(2r²) - ML̃²/r³
+       */
+      function evalEffectivePotential(r, isGR) {
+        const M = state.M;
+        if (state.kappa === 0) {
+          const newtonPart = 1.0 / (2.0 * r * r);
+          return isGR ? newtonPart * (1.0 - (2.0 * M) / r) : newtonPart;
+        } else {
+          const L = state.Ltilde * M;
+          const L2 = L * L;
+          const newtonPart = -M / r + L2 / (2.0 * r * r);
+          return isGR ? newtonPart - (M * L2) / (r * r * r) : newtonPart;
+        }
+      }
+
+      function getCurrentEnergyLevel() {
+        const M = state.M;
+        if (state.kappa === 0) {
+          const bAbs = Math.max(0.5 * M, Math.abs(state.b) * M);
+          return 1.0 / (2.0 * bAbs * bAbs);
+        } else {
+          return 0.5 * state.vr0 * state.vr0 + evalEffectivePotential(state.r0 * M, true);
+        }
+      }
+
+      /**
+       * 单步 4 阶龙格-库塔 (RK4) 推进测地线状态 { r, phi, vr, tCoord, tauProper }
+       */
+      function rk4StepGeodesic(p, M, kappa, L, E, dLam, isGR) {
+        const grFactor = isGR ? 1.0 : 0.0;
+        const L2 = L * L;
+
+        const derivs = (r, vr) => {
+          const rSafe = Math.max(2.001 * M, r);
+          const invR = 1.0 / rSafe;
+          const invR2 = invR * invR;
+          const invR3 = invR2 * invR;
+          const invR4 = invR2 * invR2;
+
+          const d_r = vr;
+          const d_vr = -kappa * M * invR2 + L2 * invR3 - grFactor * 3.0 * M * L2 * invR4;
+          const d_phi = L * invR2;
+
+          let d_t = 1.0;
+          let d_tau = 1.0;
+          if (isGR) {
+            const metricF = Math.max(0.0025, 1.0 - (2.0 * M) * invR);
+            d_t = E / metricF;
+            d_tau = kappa === 1 ? 1.0 : 0.0;
+          }
+          return { d_r, d_vr, d_phi, d_t, d_tau };
+        };
+
+        const k1 = derivs(p.r, p.vr);
+        const k2 = derivs(p.r + 0.5 * dLam * k1.d_r, p.vr + 0.5 * dLam * k1.d_vr);
+        const k3 = derivs(p.r + 0.5 * dLam * k2.d_r, p.vr + 0.5 * dLam * k2.d_vr);
+        const k4 = derivs(p.r + dLam * k3.d_r, p.vr + dLam * k3.d_vr);
+
+        p.r += (dLam / 6.0) * (k1.d_r + 2.0 * k2.d_r + 2.0 * k3.d_r + k4.d_r);
+        p.vr += (dLam / 6.0) * (k1.d_vr + 2.0 * k2.d_vr + 2.0 * k3.d_vr + k4.d_vr);
+        p.phi += (dLam / 6.0) * (k1.d_phi + 2.0 * k2.d_phi + 2.0 * k3.d_phi + k4.d_phi);
+        p.tCoord += (dLam / 6.0) * (k1.d_t + 2.0 * k2.d_t + 2.0 * k3.d_t + k4.d_t);
+        p.tauProper += (dLam / 6.0) * (k1.d_tau + 2.0 * k2.d_tau + 2.0 * k3.d_tau + k4.d_tau);
+      }
+
+      function initMode1Particles() {
+        const M = state.M;
+        state.lambda = 0.0;
+        state.extraPhotons = [];
+
+        if (state.kappa === 0) {
+          // 光子从左侧 x0 = -15.5M, y0 = b * M 水平向右发射
+          const bPhys = state.b * M;
+          const x0 = -15.5 * M;
+          const y0 = bPhys;
+          const rInit = Math.hypot(x0, y0);
+          const phiInit = Math.atan2(y0, x0);
+
+          // 严格满足 (dr/dλ)² + (b²/r²)(1 - 2M/r) = 1 的向内径向速度
+          const metricF = Math.max(0.01, 1.0 - (2.0 * M) / rInit);
+          const vrMag = Math.sqrt(Math.max(0.0, 1.0 - ((bPhys * bPhys) / (rInit * rInit)) * metricF));
+          const vrInit = x0 < 0 ? -vrMag : vrMag;
+
+          // 牛顿对照光子在无穷远平行入射时满足 vr_N = -sqrt(1 - b²/r²)
+          const vrNewtonInit = -Math.sqrt(Math.max(0.0, 1.0 - (bPhys * bPhys) / (rInit * rInit)));
+
+          state.gr = {
+            r: rInit,
+            phi: phiInit,
+            vr: vrInit,
+            tCoord: 0.0,
+            tauProper: 0.0,
+            L: -bPhys, // 注意：y0 > 0 向 +x 运动时 r×v 指向 -z，即 dφ/dλ = L/r² < 0，顺时针偏折
+            E: 1.0,
+            phi0: phiInit,
+            status: 'active',
+            trail: [{ x: x0, y: y0, r: rInit, phi: phiInit }]
+          };
+
+          state.newton = {
+            r: rInit,
+            phi: phiInit,
+            vr: vrNewtonInit,
+            tCoord: 0.0,
+            tauProper: 0.0,
+            L: -bPhys,
+            E: 1.0,
+            status: 'active',
+            trail: [{ x: x0, y: y0, r: rInit, phi: phiInit }]
+          };
+        } else {
+          // 有质量质点从 (r0 * M, 0) 处以切向角动量 Ltilde * M、初始径向速度 vr0 发射
+          const rInit = state.r0 * M;
+          const LPhys = state.Ltilde * M;
+          const metricF = Math.max(0.01, 1.0 - (2.0 * M) / rInit);
+          const EPhys = Math.sqrt(state.vr0 * state.vr0 + metricF * (1.0 + (LPhys * LPhys) / (rInit * rInit)));
+
+          state.gr = {
+            r: rInit,
+            phi: 0.0,
+            vr: state.vr0,
+            tCoord: 0.0,
+            tauProper: 0.0,
+            L: LPhys,
+            E: EPhys,
+            phi0: 0.0,
+            status: 'active',
+            trail: [{ x: rInit, y: 0.0, r: rInit, phi: 0.0 }]
+          };
+
+          state.newton = {
+            r: rInit,
+            phi: 0.0,
+            vr: state.vr0,
+            tCoord: 0.0,
+            tauProper: 0.0,
+            L: LPhys,
+            E: EPhys,
+            status: 'active',
+            trail: [{ x: rInit, y: 0.0, r: rInit, phi: 0.0 }]
+          };
+        }
+      }
+
+      /**
+       * 点击画布任意位置发射一束指向黑洞邻域的测试光子
+       */
+      function spawnClickPhoton(wx, wy) {
+        const M = state.M;
+        const rInit = Math.hypot(wx, wy);
+        if (rInit <= 2.15 * M) return;
+
+        const phiInit = Math.atan2(wy, wx);
+        // 使光子朝向黑洞中心略偏左侧（带有适中瞄准参数 b ≈ 5.25M）飞去，产生壮观的引力偏折弧线
+        const dirToCenterX = -wx / rInit;
+        const dirToCenterY = -wy / rInit;
+        const perpX = -dirToCenterY;
+        const perpY = dirToCenterX;
+
+        const targetB = 5.25 * M;
+        const sinAlpha = Math.min(0.95, targetB / rInit);
+        const cosAlpha = Math.sqrt(1.0 - sinAlpha * sinAlpha);
+
+        const vx = dirToCenterX * cosAlpha + perpX * sinAlpha;
+        const vy = dirToCenterY * cosAlpha + perpY * sinAlpha;
+
+        const Lz = wx * vy - wy * vx;
+        const metricF = Math.max(0.02, 1.0 - (2.0 * M) / rInit);
+        const vrMag = Math.sqrt(Math.max(0.0, 1.0 - ((Lz * Lz) / (rInit * rInit)) * metricF));
+
+        state.extraPhotons.push({
+          r: rInit,
+          phi: phiInit,
+          vr: -vrMag,
+          tCoord: 0.0,
+          tauProper: 0.0,
+          L: Lz,
+          E: 1.0,
+          status: 'active',
+          color: '#34d399',
+          trail: [{ x: wx, y: wy }]
+        });
+        if (state.extraPhotons.length > 8) {
+          state.extraPhotons.shift();
+        }
+      }
+
+      function stepMode1Simulation(dtSec) {
+        const M = state.M;
+        const dLamTotal = dtSec * 6.5 * M * state.speed;
+        if (dLamTotal <= 0) return;
+
+        const subSteps = 20;
+        const baseStep = dLamTotal / subSteps;
+
+        for (let s = 0; s < subSteps; s++) {
+          // 1. 推进 GR 主粒子 (近视界 r -> 2M 自适应缩小步长)
+          if (state.gr.status === 'active') {
+            const adapt = Math.min(1.0, Math.max(0.06, (state.gr.r - 2.0 * M) / (4.0 * M)));
+            const hStep = baseStep * adapt;
+            rk4StepGeodesic(state.gr, M, state.kappa, state.gr.L, state.gr.E, hStep, true);
+            state.lambda += hStep;
+
+            if (state.gr.r <= 2.008 * M) {
+              state.gr.r = 2.008 * M;
+              state.gr.status = 'captured';
+            } else if (state.gr.r > 48.0 * M && state.gr.vr > 0) {
+              state.gr.status = 'escaped';
+            }
+          }
+
+          // 2. 推进牛顿对照粒子
+          if (state.newton.status === 'active') {
+            rk4StepGeodesic(state.newton, M, state.kappa, state.newton.L, state.newton.E, baseStep, false);
+            if (state.newton.r <= 0.35 * M) {
+              state.newton.status = 'captured';
+            } else if (state.newton.r > 48.0 * M && state.newton.vr > 0) {
+              state.newton.status = 'escaped';
+            }
+          }
+
+          // 3. 推进额外点击发射的测试光子
+          state.extraPhotons.forEach((ep) => {
+            if (ep.status !== 'active') return;
+            const adapt = Math.min(1.0, Math.max(0.06, (ep.r - 2.0 * M) / (4.0 * M)));
+            rk4StepGeodesic(ep, M, 0, ep.L, 1.0, baseStep * adapt, true);
+            if (ep.r <= 2.008 * M) ep.status = 'captured';
+            else if (ep.r > 45.0 * M && ep.vr > 0) ep.status = 'escaped';
+          });
+        }
+
+        // 记录轨迹采样点
+        if (state.gr.status === 'active' || state.gr.trail.length === 1) {
+          state.gr.trail.push({
+            x: state.gr.r * Math.cos(state.gr.phi),
+            y: state.gr.r * Math.sin(state.gr.phi),
+            r: state.gr.r,
+            phi: state.gr.phi
+          });
+          if (state.gr.trail.length > state.maxTrail) state.gr.trail.shift();
+        }
+
+        if (state.newton.status === 'active') {
+          state.newton.trail.push({
+            x: state.newton.r * Math.cos(state.newton.phi),
+            y: state.newton.r * Math.sin(state.newton.phi),
+            r: state.newton.r,
+            phi: state.newton.phi
+          });
+          if (state.newton.trail.length > state.maxTrail) state.newton.trail.shift();
+        }
+
+        state.extraPhotons.forEach((ep) => {
+          if (ep.status === 'active') {
+            ep.trail.push({ x: ep.r * Math.cos(ep.phi), y: ep.r * Math.sin(ep.phi) });
+            if (ep.trail.length > 350) ep.trail.shift();
+          }
+        });
+      }
+
+      // ==========================================================================
+      // 3. 模式二：引力透镜 25 束光线精确追迹与偏折角查询表
+      // ==========================================================================
+      function traceSingleLensingRay(bSigned, M, xStart = -17.5 * M, xStop = 18.0 * M) {
+        const bAbs = Math.abs(bSigned);
+        const bCrit = 3.0 * SQRT3 * M;
+        const pts = [];
+
+        if (bAbs < 0.05 * M) {
+          // 轴上正面撞击奇点
+          pts.push({ x: xStart, y: bSigned });
+          pts.push({ x: -2.0 * M, y: bSigned });
+          return {
+            b: bSigned,
+            pts,
+            captured: true,
+            deflectionRad: Math.PI,
+            category: 'captured'
+          };
+        }
+
+        const r0 = Math.hypot(xStart, bSigned);
+        const phi0 = Math.atan2(bSigned, xStart);
+        const metricF = Math.max(0.02, 1.0 - (2.0 * M) / r0);
+        const vr0 = -Math.sqrt(Math.max(0.0, 1.0 - ((bSigned * bSigned) / (r0 * r0)) * metricF));
+
+        const ray = {
+          r: r0,
+          phi: phi0,
+          vr: vr0,
+          tCoord: 0.0,
+          tauProper: 0.0
+        };
+        const L = -bSigned;
+
+        pts.push({ x: xStart, y: bSigned });
+
+        let captured = false;
+        const maxSteps = 2200;
+        for (let i = 0; i < maxSteps; i++) {
+          const adapt = Math.min(1.0, Math.max(0.08, (ray.r - 2.0 * M) / (4.5 * M)));
+          const dLam = 0.09 * M * adapt;
+          rk4StepGeodesic(ray, M, 0, L, 1.0, dLam, true);
+
+          const wx = ray.r * Math.cos(ray.phi);
+          const wy = ray.r * Math.sin(ray.phi);
+          if (i % 2 === 0 || ray.r <= 2.05 * M) {
+            pts.push({ x: wx, y: wy });
+          }
+
+          if (ray.r <= 2.015 * M) {
+            captured = true;
+            break;
+          }
+          if (ray.vr > 0 && (wx > xStop || ray.r > 26.0 * M)) {
+            break;
+          }
+        }
+
+        // 计算总偏折角 α̂ (rad)
+        const totalSweep = Math.abs(ray.phi - phi0);
+        const deflectionRad = captured ? Math.PI : Math.max(0.0, totalSweep - Math.PI);
+
+        let category = bSigned > 0 ? 'upper' : 'lower';
+        if (captured) category = 'captured';
+        else if (Math.abs(bAbs - bCrit) < 0.75 * M) category = 'critical';
+
+        return {
+          b: bSigned,
+          pts,
+          captured,
+          deflectionRad,
+          category
+        };
+      }
+
+      function rebuildLensingBundle() {
+        const M = state.M;
+        const bCrit = 3.0 * SQRT3 * M;
+        const rays = [];
+
+        // 生成 25 条精选瞄准参数光线（含临界光子球掠过光线、外侧偏折光线与视界捕获光线）
+        const bFactors = [
+          -10.5, -9.2, -8.0, -6.9, -6.0, -5.45, -5.24,
+          -4.6, -3.5, -2.3, -1.1, 0.0, 1.1, 2.3, 3.5, 4.6,
+          5.24, 5.45, 6.0, 6.9, 8.0, 9.2, 10.5,
+          -5.205, 5.205
+        ];
+        bFactors.sort((a, b) => a - b);
+
+        bFactors.forEach((bf) => {
+          rays.push(traceSingleLensingRay(bf * M, M, -17.5 * M, 18.0 * M));
+        });
+
+        state.lensing.rays = rays;
+
+        // 构建 b ∈ [bCrit + 0.004M, 24M] 精确偏折角查询表，用于实时求解爱因斯坦环望远镜视场
+        const table = [];
+        const samples = 140;
+        for (let i = 0; i <= samples; i++) {
+          const frac = i / samples;
+          // 在临界半径附近加密采样
+          const bVal = bCrit + 0.004 * M + Math.pow(frac, 1.8) * (24.0 * M - bCrit);
+          const tr = traceSingleLensingRay(bVal, M, -40.0 * M, 40.0 * M);
+          table.push({ b: bVal, alpha: tr.deflectionRad });
+        }
+        state.lensing.deflectionTable = table;
+      }
+
+      function lookupExactDeflection(bAbs) {
+        const M = state.M;
+        const bCrit = 3.0 * SQRT3 * M;
+        if (bAbs <= bCrit) return Math.PI;
+        const tbl = state.lensing.deflectionTable;
+        if (tbl.length === 0) return (4.0 * M) / bAbs;
+        if (bAbs >= tbl[tbl.length - 1].b) {
+          return (4.0 * M) / bAbs + (15.0 * Math.PI * M * M) / (4.0 * bAbs * bAbs);
+        }
+        for (let i = 1; i < tbl.length; i++) {
+          if (bAbs <= tbl[i].b) {
+            const t = (bAbs - tbl[i - 1].b) / Math.max(1e-9, tbl[i].b - tbl[i - 1].b);
+            return tbl[i - 1].alpha + t * (tbl[i].alpha - tbl[i - 1].alpha);
+          }
+        }
+        return (4.0 * M) / bAbs;
+      }
+
+      // ==========================================================================
+      // 4. 遥测历史记录与 UI 同步
+      // ==========================================================================
+      function recordTelemetry(force = false) {
+        if (!force && state.histAccum < 0.03) return;
+        state.histAccum = 0.0;
+
+        const M = state.M;
+        if (state.mode === 'geodesic') {
+          const rCur = state.gr.r;
+          const rNewt = state.newton.r;
+          const dilation = Math.sqrt(Math.max(0.0, 1.0 - (2.0 * M) / rCur));
+          const redshift = dilation > 0.01 ? (1.0 / dilation - 1.0) : 99.0;
+
+          state.history.push({
+            lam: state.lambda / M,
+            rGR: rCur / M,
+            rNewton: Math.min(50.0, rNewt / M),
+            dilation,
+            redshift: Math.min(8.0, redshift)
+          });
+        } else {
+          // 模式二：沿光线传播进程记录时间膨胀与偏折统计
+          const bCrit = 3.0 * SQRT3 * M;
+          const rSample = Math.max(2.01 * M, Math.hypot(state.lensing.sourceX, state.lensing.sourceY));
+          const dilation = Math.sqrt(Math.max(0.0, 1.0 - (2.0 * M) / rSample));
+          state.history.push({
+            lam: state.lambda / M,
+            rGR: rSample / M,
+            rNewton: bCrit / M,
+            dilation,
+            redshift: dilation > 0.01 ? Math.min(8.0, 1.0 / dilation - 1.0) : 8.0
+          });
+        }
+
+        if (state.history.length > 280) {
+          state.history.shift();
+        }
+      }
+
+      function resetSimulation() {
+        state.lambda = 0.0;
+        state.history = [];
+        state.histAccum = 0.0;
+        if (state.mode === 'geodesic') {
+          initMode1Particles();
+        } else {
+          rebuildLensingBundle();
+        }
+        recordTelemetry(true);
+        updateMetricsAndStatus();
+        renderAll();
+      }
+
+      // ==========================================================================
+      // 5. 左侧控制面板动态构建与交互绑定
+      // ==========================================================================
+      const tabGeodesic = document.getElementById('tabGeodesic');
+      const tabLensing = document.getElementById('tabLensing');
+      const presetContainer = document.getElementById('presetContainer');
+      const kappaSwitchBox = document.getElementById('kappaSwitchBox');
+      const btnPhoton = document.getElementById('btnPhoton');
+      const btnMassive = document.getElementById('btnMassive');
+      const slidersContainer = document.getElementById('slidersContainer');
+      const metricsGrid = document.getElementById('metricsGrid');
+
+      const lambdaBadge = document.getElementById('lambdaBadge');
+      const orbitalStatusBadge = document.getElementById('orbitalStatusBadge');
+      const viewportTitle = document.getElementById('viewportTitle');
+      const viewportLegend = document.getElementById('viewportLegend');
+      const viewportHint = document.getElementById('viewportHint');
+      const viewportQuickActions = document.getElementById('viewportQuickActions');
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const playIcon = document.getElementById('playIcon');
+      const playText = document.getElementById('playText');
+      const stepBtn = document.getElementById('stepBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const clearTrailsBtn = document.getElementById('clearTrailsBtn');
+
+      const toggleTheoryBtn = document.getElementById('toggleTheoryBtn');
+      const formulaBox = document.getElementById('formulaBox');
+
+      const mainCanvas = document.getElementById('mainSpacetimeCanvas');
+      const chart1Canvas = document.getElementById('chart1Canvas');
+      const chart2Canvas = document.getElementById('chart2Canvas');
+      const chart3Canvas = document.getElementById('chart3Canvas');
+
+      const chart1Note = document.getElementById('chart1Note');
+      const chart2Note = document.getElementById('chart2Note');
+      const chart3Note = document.getElementById('chart3Note');
+
+      function buildPresetsUI() {
+        presetContainer.innerHTML = PRESETS.map((p) => `
+          <button type="button" class="preset-btn ${state.preset === p.id ? 'active' : ''}" data-preset="${p.id}">
+            <div>
+              <div class="preset-name">${p.name}</div>
+              <div class="preset-desc mono">${p.desc}</div>
+            </div>
+            <span class="preset-tag mono">${p.tag}</span>
+          </button>
+        `).join('');
+
+        presetContainer.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = PRESETS.find((item) => item.id === btn.dataset.preset);
+            if (!p) return;
+            state.preset = p.id;
+            state.mode = p.mode;
+            state.M = p.M;
+            state.viewRadiusM = p.viewRadiusM;
+            state.panX = 0.0;
+            state.panY = 0.0;
+
+            if (p.mode === 'geodesic') {
+              state.kappa = p.kappa;
+              if (p.kappa === 0) {
+                state.b = p.b;
+              } else {
+                state.Ltilde = p.Ltilde;
+                state.r0 = p.r0;
+                state.vr0 = p.vr0;
+              }
+            } else {
+              state.lensing.sourceX = -14.5 * state.M;
+              state.lensing.sourceY = 0.0;
+            }
+
+            syncModeAndSlidersUI();
+            resetSimulation();
+            setPlayState(true);
+          });
+        });
+      }
+
+      function syncModeAndSlidersUI() {
+        const isGeo = state.mode === 'geodesic';
+        tabGeodesic.classList.toggle('active', isGeo);
+        tabLensing.classList.toggle('active', !isGeo);
+        kappaSwitchBox.style.display = isGeo ? 'grid' : 'none';
+
+        btnPhoton.classList.toggle('active', state.kappa === 0);
+        btnMassive.classList.toggle('active', state.kappa === 1);
+
+        presetContainer.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.preset === state.preset);
+        });
+
+        if (isGeo) {
+          if (state.kappa === 0) {
+            slidersContainer.innerHTML = `
+              <div class="slider-pair">
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slMass">黑洞质量 <i class="math-i">M</i></label>
+                    <span class="slider-badge mono" id="valMass">${state.M.toFixed(2)}</span>
+                  </div>
+                  <input type="range" id="slMass" min="0.60" max="1.60" step="0.05" value="${state.M}" />
+                </div>
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slSpeed">演化倍率</label>
+                    <span class="slider-badge mono" id="valSpeed">${state.speed.toFixed(2)}x</span>
+                  </div>
+                  <input type="range" id="slSpeed" min="0.2" max="2.5" step="0.05" value="${state.speed}" />
+                </div>
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slImpactB">瞄准参数 <i class="math-i">b</i> = <i class="math-i">L</i>&#771;/<i class="math-i">E</i>&#771; (临界 3&radic;3M &approx; 5.196M)</label>
+                  <span class="slider-badge mono" id="valImpactB">${state.b.toFixed(3)} M</span>
+                </div>
+                <input type="range" id="slImpactB" min="2.200" max="11.500" step="0.002" value="${state.b}" />
+              </div>
+            `;
+
+            document.getElementById('slImpactB').addEventListener('input', (e) => {
+              state.preset = 'custom';
+              state.b = parseFloat(e.target.value);
+              document.getElementById('valImpactB').textContent = `${state.b.toFixed(3)} M`;
+              resetSimulation();
+            });
+          } else {
+            slidersContainer.innerHTML = `
+              <div class="slider-pair">
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slMass">黑洞质量 <i class="math-i">M</i></label>
+                    <span class="slider-badge mono" id="valMass">${state.M.toFixed(2)}</span>
+                  </div>
+                  <input type="range" id="slMass" min="0.60" max="1.60" step="0.05" value="${state.M}" />
+                </div>
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slLtilde">比角动量 <i class="math-i">L</i>&#771;/<i class="math-i">M</i></label>
+                    <span class="slider-badge mono" id="valLtilde">${state.Ltilde.toFixed(3)}</span>
+                  </div>
+                  <input type="range" id="slLtilde" min="3.100" max="5.800" step="0.005" value="${state.Ltilde}" />
+                </div>
+              </div>
+              <div class="slider-pair">
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slR0">初始半径 <i class="math-i">r</i><sub>0</sub>/<i class="math-i">M</i></label>
+                    <span class="slider-badge mono" id="valR0">${state.r0.toFixed(2)}</span>
+                  </div>
+                  <input type="range" id="slR0" min="4.80" max="23.00" step="0.10" value="${state.r0}" />
+                </div>
+                <div class="slider-card">
+                  <div class="slider-top">
+                    <label class="slider-label" for="slSpeed">演化倍率</label>
+                    <span class="slider-badge mono" id="valSpeed">${state.speed.toFixed(2)}x</span>
+                  </div>
+                  <input type="range" id="slSpeed" min="0.2" max="2.5" step="0.05" value="${state.speed}" />
+                </div>
+              </div>
+            `;
+
+            document.getElementById('slLtilde').addEventListener('input', (e) => {
+              state.preset = 'custom';
+              state.Ltilde = parseFloat(e.target.value);
+              document.getElementById('valLtilde').textContent = state.Ltilde.toFixed(3);
+              resetSimulation();
+            });
+            document.getElementById('slR0').addEventListener('input', (e) => {
+              state.preset = 'custom';
+              state.r0 = parseFloat(e.target.value);
+              document.getElementById('valR0').textContent = state.r0.toFixed(2);
+              resetSimulation();
+            });
+          }
+
+          viewportTitle.textContent = '史瓦西黑洞弯曲时空与测地线动力学主视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>GR 测地线</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#a78bfa;"></i>牛顿对照 (虚线)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;"></i>光子球 3M</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>视界 2M</span>
+          `;
+          viewportHint.textContent = '交互：拖动绿色发射瞄准手柄调节参数 · 点击画布任意空白处向黑洞发射测试光子 · 滚轮缩放视野';
+          viewportQuickActions.innerHTML = `
+            <button type="button" class="mini-btn" id="btnZoomIn">放大 (+)</button>
+            <button type="button" class="mini-btn" id="btnZoomOut">缩小 (&minus;)</button>
+            <button type="button" class="mini-btn" id="btnResetView">重置视野</button>
+          `;
+        } else {
+          // 模式二滑块
+          slidersContainer.innerHTML = `
+            <div class="slider-pair">
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slMass">黑洞质量 <i class="math-i">M</i></label>
+                  <span class="slider-badge mono" id="valMass">${state.M.toFixed(2)}</span>
+                </div>
+                <input type="range" id="slMass" min="0.60" max="1.60" step="0.05" value="${state.M}" />
+              </div>
+              <div class="slider-card">
+                <div class="slider-top">
+                  <label class="slider-label" for="slSrcY">光源偏轴 <i class="math-i">y</i><sub>src</sub>/<i class="math-i">M</i></label>
+                  <span class="slider-badge mono" id="valSrcY">${(state.lensing.sourceY / state.M).toFixed(2)}</span>
+                </div>
+                <input type="range" id="slSrcY" min="-6.0" max="6.0" step="0.05" value="${state.lensing.sourceY / state.M}" />
+              </div>
+            </div>
+            <div class="slider-card">
+              <div class="slider-top">
+                <label class="slider-label" for="slSpeed">光波脉冲流速</label>
+                <span class="slider-badge mono" id="valSpeed">${state.speed.toFixed(2)}x</span>
+              </div>
+              <input type="range" id="slSpeed" min="0.2" max="2.5" step="0.05" value="${state.speed}" />
+            </div>
+          `;
+
+          document.getElementById('slSrcY').addEventListener('input', (e) => {
+            state.lensing.sourceY = parseFloat(e.target.value) * state.M;
+            document.getElementById('valSrcY').textContent = (state.lensing.sourceY / state.M).toFixed(2);
+            updateMetricsAndStatus();
+            renderAll();
+          });
+
+          viewportTitle.textContent = '史瓦西强引力透镜光线追迹与爱因斯坦环望远镜视口';
+          viewportLegend.innerHTML = `
+            <span class="leg-item"><i class="leg-dot" style="background:#38bdf8;"></i>上侧光线 (b &gt; b_crit)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#f59e0b;"></i>临界掠过 (b &approx; 3&radic;3M)</span>
+            <span class="leg-item"><i class="leg-dot" style="background:#fb7185;"></i>下侧/视界捕获光线</span>
+          `;
+          viewportHint.textContent = '交互：直接在画布左侧拖动金色“背景恒星光源”观察右上角望远镜视场中的爱因斯坦环裂变！';
+          viewportQuickActions.innerHTML = `
+            <button type="button" class="mini-btn active" id="btnAlignEinsteinRing">对齐光轴 (完整爱因斯坦环)</button>
+            <button type="button" class="mini-btn" id="btnResetView">重置视野</button>
+          `;
+          document.getElementById('btnAlignEinsteinRing').addEventListener('click', () => {
+            state.lensing.sourceY = 0.0;
+            const sl = document.getElementById('slSrcY');
+            const vl = document.getElementById('valSrcY');
+            if (sl) sl.value = '0';
+            if (vl) vl.textContent = '0.00';
+            updateMetricsAndStatus();
+            renderAll();
+          });
+        }
+
+        document.getElementById('slMass').addEventListener('input', (e) => {
+          state.M = parseFloat(e.target.value);
+          document.getElementById('valMass').textContent = state.M.toFixed(2);
+          resetSimulation();
+        });
+
+        document.getElementById('slSpeed').addEventListener('input', (e) => {
+          state.speed = parseFloat(e.target.value);
+          document.getElementById('valSpeed').textContent = `${state.speed.toFixed(2)}x`;
+        });
+
+        const btnZoomIn = document.getElementById('btnZoomIn');
+        const btnZoomOut = document.getElementById('btnZoomOut');
+        const btnResetView = document.getElementById('btnResetView');
+        if (btnZoomIn) {
+          btnZoomIn.addEventListener('click', () => { state.viewRadiusM = Math.max(6.0, state.viewRadiusM * 0.84); renderMainViewport(); });
+        }
+        if (btnZoomOut) {
+          btnZoomOut.addEventListener('click', () => { state.viewRadiusM = Math.min(42.0, state.viewRadiusM * 1.18); renderMainViewport(); });
+        }
+        if (btnResetView) {
+          btnResetView.addEventListener('click', () => { state.viewRadiusM = 17.5; state.panX = 0.0; state.panY = 0.0; renderMainViewport(); });
+        }
+      }
+
+      // ==========================================================================
+      // 6. 实时遥测状态与物理量指标卡片更新
+      // ==========================================================================
+      function updateMetricsAndStatus() {
+        const M = state.M;
+        lambdaBadge.textContent = `λ = ${(state.lambda / M).toFixed(2)} M`;
+
+        if (state.mode === 'geodesic') {
+          const rRatio = state.gr.r / M;
+          const phiDeg = ((state.gr.phi * RAD2DEG) % 360 + 360) % 360;
+          const totalSweepDeg = Math.abs(state.gr.phi - state.gr.phi0) * RAD2DEG;
+          const deflectionDeg = state.kappa === 0 ? Math.max(0.0, totalSweepDeg - 180.0) : totalSweepDeg;
+          const dilation = Math.sqrt(Math.max(0.0, 1.0 - (2.0 * M) / state.gr.r));
+          const bCrit = 3.0 * SQRT3 * M;
+
+          if (state.gr.status === 'captured') {
+            orbitalStatusBadge.className = 'status-pill captured';
+            orbitalStatusBadge.textContent = '已穿过事件视界 (r ≤ 2M 视界捕获)';
+          } else if (rRatio < 3.6) {
+            orbitalStatusBadge.className = 'status-pill warning';
+            orbitalStatusBadge.textContent = state.kappa === 0 ? '光子球层极强偏折中 (r ≈ 3M)' : '强引力场近日点旋进中';
+          } else if (state.gr.status === 'escaped') {
+            orbitalStatusBadge.className = 'status-pill';
+            orbitalStatusBadge.textContent = `自由逃逸 · 总偏折角 Δφ = ${deflectionDeg.toFixed(1)}°`;
+          } else {
+            orbitalStatusBadge.className = 'status-pill';
+            orbitalStatusBadge.textContent = state.kappa === 0 ? '零测地线自由传播中' : '类时测地线近日点进动中';
+          }
+
+          metricsGrid.innerHTML = `
+            <div class="metric-cell">
+              <div class="metric-k">径向坐标 <i class="math-i">r</i> / <i class="math-i">M</i></div>
+              <div class="metric-v mono" style="color:var(--c-cyan);">${rRatio.toFixed(3)} M</div>
+              <div class="metric-sub mono">r<sub>s</sub>=2M | r<sub>ph</sub>=3M | ISCO=6M</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">${state.kappa === 0 ? '总偏折角 Δφ' : '方位角累积 Δφ'}</div>
+              <div class="metric-v mono" style="color:var(--c-amber);">${deflectionDeg.toFixed(2)}°</div>
+              <div class="metric-sub mono">瞬时 φ = ${phiDeg.toFixed(1)}° (${state.gr.phi.toFixed(2)} rad)</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">引力时间膨胀 d&tau;/dt</div>
+              <div class="metric-v mono" style="color:var(--c-emerald);">${dilation.toFixed(4)}</div>
+              <div class="metric-sub mono">红移因子 1+z = ${dilation > 0.01 ? (1.0 / dilation).toFixed(2) : '∞'}</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">${state.kappa === 0 ? '瞄准参数 b / b_crit' : '比角动量 L̃ / L̃_ISCO'}</div>
+              <div class="metric-v mono">${state.kappa === 0 ? (state.b / (3.0 * SQRT3)).toFixed(4) : (state.Ltilde / (2.0 * SQRT3)).toFixed(4)}</div>
+              <div class="metric-sub mono">${state.kappa === 0 ? `b_crit = ${bCrit.toFixed(3)}M` : `L̃_ISCO = ${(2.0 * SQRT3 * M).toFixed(3)}M`}</div>
+            </div>
+          `;
+
+          const eLevel = getCurrentEnergyLevel();
+          chart1Note.textContent = state.kappa === 0 ? `1/(2b²) = ${eLevel.toFixed(4)}` : `E_eff = ${eLevel.toFixed(4)}`;
+          chart2Note.textContent = `r_GR = ${rRatio.toFixed(2)}M`;
+          chart3Note.textContent = `dτ/dt = ${dilation.toFixed(3)}`;
+        } else {
+          // 模式二遥测
+          const bCrit = 3.0 * SQRT3 * M;
+          const srcYRatio = state.lensing.sourceY / M;
+          const D_L = state.lensing.obsX;
+          const D_LS = Math.abs(state.lensing.sourceX);
+          const D_S = D_L + D_LS;
+          // 爱因斯坦半径近似与精确值
+          const thetaERad = Math.sqrt((4.0 * M * D_LS) / (D_L * D_S));
+          const bEinstein = D_L * thetaERad;
+
+          if (Math.abs(srcYRatio) < 0.12) {
+            orbitalStatusBadge.className = 'status-pill';
+            orbitalStatusBadge.textContent = '光轴完美共线 · 形成完整 360° 爱因斯坦环';
+          } else {
+            orbitalStatusBadge.className = 'status-pill warning';
+            orbitalStatusBadge.textContent = `偏轴透镜 · 裂变为双切向引力弧 (y_src = ${srcYRatio.toFixed(2)}M)`;
+          }
+
+          metricsGrid.innerHTML = `
+            <div class="metric-cell">
+              <div class="metric-k">临界阴影半径 <i class="math-i">b</i><sub>crit</sub></div>
+              <div class="metric-v mono" style="color:var(--c-amber);">${bCrit.toFixed(3)} M</div>
+              <div class="metric-sub mono">黑洞阴影直径 = ${(2 * bCrit).toFixed(2)} M</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">爱因斯坦环角半径 &theta;<sub>E</sub></div>
+              <div class="metric-v mono" style="color:var(--c-emerald);">${(thetaERad * RAD2DEG).toFixed(2)}°</div>
+              <div class="metric-sub mono">环瞄准半径 b_E &approx; ${bEinstein.toFixed(2)} M</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">背景光源偏轴角 &beta;</div>
+              <div class="metric-v mono" style="color:var(--c-cyan);">${(Math.atan2(state.lensing.sourceY, D_S) * RAD2DEG).toFixed(2)}°</div>
+              <div class="metric-sub mono">y_src = ${srcYRatio.toFixed(2)} M</div>
+            </div>
+            <div class="metric-cell">
+              <div class="metric-k">追迹平行光束总数</div>
+              <div class="metric-v mono">25 束光线</div>
+              <div class="metric-sub mono">含光子球层二次绕射弧</div>
+            </div>
+          `;
+
+          chart1Note.textContent = `势垒峰 = ${(1.0 / (54.0 * M * M)).toFixed(4)}`;
+          chart2Note.textContent = `b_crit = ${bCrit.toFixed(2)}M`;
+          chart3Note.textContent = `θ_E = ${(thetaERad * RAD2DEG).toFixed(1)}°`;
+        }
+      }
+
+      // ==========================================================================
+      // 7. Canvas 高分屏初始化与通用绘图原语
+      // ==========================================================================
+      function setupHiDPICanvas(canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(10, rect.width);
+        const h = Math.max(10, rect.height);
+        const tw = Math.round(w * dpr);
+        const th = Math.round(h * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, w, h };
+      }
+
+      function drawRoundRect(ctx, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.lineTo(x + w - rad, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+        ctx.lineTo(x + w, y + h - rad);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+        ctx.lineTo(x + rad, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+        ctx.lineTo(x, y + rad);
+        ctx.quadraticCurveTo(x, y, x + rad, y);
+        ctx.closePath();
+      }
+
+      function drawArrow2D(ctx, x1, y1, x2, y2, color, lw = 2.0, label = '') {
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy);
+        if (len < 4) return;
+        const ang = Math.atan2(dy, dx);
+        const head = Math.min(9, Math.max(5, len * 0.25));
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.lineCap = 'round';
+
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2 - head * 0.65 * Math.cos(ang), y2 - head * 0.65 * Math.sin(ang));
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - head * Math.cos(ang - Math.PI / 6), y2 - head * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - head * Math.cos(ang + Math.PI / 6), y2 - head * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+
+        if (label) {
+          ctx.font = '700 10px ui-monospace, monospace';
+          ctx.fillText(label, x2 + 5 * Math.cos(ang) + 2, y2 + 5 * Math.sin(ang) + 3);
+        }
+        ctx.restore();
+      }
+
+      // ==========================================================================
+      // 8. 中央弯曲时空主视口渲染 (黑洞视界 + Flamm 扭曲网格 + 测地线 / 引力透镜)
+      // ==========================================================================
+      function getViewportTransform(w, h) {
+        const scale = Math.min(w, h) / (2.0 * state.viewRadiusM);
+        const cx = w * 0.5 + state.panX * scale;
+        const cy = h * 0.5 + state.panY * scale;
+        return {
+          scale,
+          cx,
+          cy,
+          toSx: (wx) => cx + wx * scale,
+          toSy: (wy) => cy - wy * scale,
+          toWx: (sx) => (sx - cx) / scale,
+          toWy: (sy) => (cy - sy) / scale
+        };
+      }
+
+      /**
+       * 绘制时空曲率嵌入网格 (Flamm 抛物面径向向内凹陷投影)
+       */
+      function renderWarpedSpacetimeGrid(ctx, w, h, tf) {
+        const M = state.M;
+        const rs = 2.0 * M;
+        const maxGridM = Math.ceil(state.viewRadiusM * 1.6);
+        const step = 2.0 * M;
+
+        // 映射平直网格坐标 (gx, gy) 到视觉向内拉伸的曲率投影坐标
+        const warpPoint = (gx, gy) => {
+          const r = Math.hypot(gx, gy);
+          if (r < 0.01) return { x: 0, y: 0 };
+          // 越靠近事件视界 r_s = 2M，固有径向距离被拉伸，网格线向黑洞中心汇聚
+          const pull = 1.0 - 0.65 * Math.exp(-Math.max(0, r - rs * 0.6) / (2.8 * M));
+          return { x: gx * pull, y: gy * pull };
+        };
+
+        ctx.save();
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.13)';
+        ctx.lineWidth = 1;
+
+        for (let gx = -maxGridM; gx <= maxGridM; gx += step) {
+          ctx.beginPath();
+          const segs = 60;
+          for (let i = 0; i <= segs; i++) {
+            const gy = -maxGridM + (i / segs) * (2 * maxGridM);
+            const wp = warpPoint(gx, gy);
+            const sx = tf.toSx(wp.x);
+            const sy = tf.toSy(wp.y);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+
+        for (let gy = -maxGridM; gy <= maxGridM; gy += step) {
+          ctx.beginPath();
+          const segs = 60;
+          for (let i = 0; i <= segs; i++) {
+            const gx = -maxGridM + (i / segs) * (2 * maxGridM);
+            const wp = warpPoint(gx, gy);
+            const sx = tf.toSx(wp.x);
+            const sy = tf.toSy(wp.y);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /**
+       * 绘制史瓦西黑洞本体、发光吸积光晕与特征半径环 (2M, 3M, 6M)
+       */
+      function renderSchwarzschildBlackHole(ctx, tf) {
+        const M = state.M;
+        const rsPx = 2.0 * M * tf.scale;
+        const rphPx = 3.0 * M * tf.scale;
+        const riscoPx = 6.0 * M * tf.scale;
+
+        ctx.save();
+
+        // 1. 特征半径参考环 (r_ISCO = 6M, r_ph = 3M)
+        if (state.showRadii) {
+          // ISCO 6M (青色虚线)
+          ctx.strokeStyle = 'rgba(56, 189, 248, 0.34)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(tf.cx, tf.cy, riscoPx, 0, TWO_PI);
+          ctx.stroke();
+
+          // 光子球层 3M (琥珀金虚线)
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.55)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(tf.cx, tf.cy, rphPx, 0, TWO_PI);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.font = '600 9.5px ui-monospace, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+          ctx.fillText('r_ISCO = 6M', tf.cx + riscoPx * 0.72, tf.cy - riscoPx * 0.72);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.92)';
+          ctx.fillText('r_ph = 3M', tf.cx + rphPx * 0.72, tf.cy - rphPx * 0.72);
+        }
+
+        // 2. 视界外侧金橙色相对论吸积光晕 (Gravitational Lensing Halo)
+        const halo = ctx.createRadialGradient(tf.cx, tf.cy, rsPx * 0.92, tf.cx, tf.cy, rsPx * 2.15);
+        halo.addColorStop(0.0, 'rgba(255, 237, 213, 0.92)');
+        halo.addColorStop(0.14, 'rgba(245, 158, 11, 0.65)');
+        halo.addColorStop(0.45, 'rgba(234, 88, 12, 0.22)');
+        halo.addColorStop(1.0, 'rgba(6, 9, 19, 0.0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(tf.cx, tf.cy, rsPx * 2.15, 0, TWO_PI);
+        ctx.fill();
+
+        // 3. 漆黑的事件视界本体 (r_s = 2M)
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(tf.cx, tf.cy, rsPx, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        if (state.showRadii && rsPx > 18) {
+          ctx.font = '700 9.5px ui-monospace, monospace';
+          ctx.fillStyle = '#fb7185';
+          ctx.textAlign = 'center';
+          ctx.fillText('r_s = 2M', tf.cx, tf.cy + 3.5);
+        }
+
+        ctx.restore();
+      }
+
+      /**
+       * 模式一渲染：GR 测地线 + 牛顿虚线对照 + 可拖拽发射手柄
+       */
+      function renderGeodesicModeContent(ctx, w, h, tf) {
+        const M = state.M;
+
+        // 1. 牛顿万有引力对照轨迹 (紫罗兰色虚线 #a78bfa)
+        if (state.showNewton && state.newton.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.72)';
+          ctx.setLineDash([5, 4]);
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          state.newton.trail.forEach((pt, i) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 牛顿对照幽灵质点
+          const lastN = state.newton.trail[state.newton.trail.length - 1];
+          ctx.fillStyle = '#a78bfa';
+          ctx.beginPath();
+          ctx.arc(tf.toSx(lastN.x), tf.toSy(lastN.y), 4.2, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. 广义相对论测地线发光轨迹 (青色 #38bdf8)
+        if (state.gr.trail.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.shadowColor = 'rgba(56, 189, 248, 0.55)';
+          ctx.shadowBlur = 8;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          state.gr.trail.forEach((pt, i) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. 用户点击发射的额外测试光子束
+        state.extraPhotons.forEach((ep) => {
+          if (ep.trail.length < 2) return;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.78)';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ep.trail.forEach((pt, idx) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+
+          if (ep.status === 'active') {
+            const tail = ep.trail[ep.trail.length - 1];
+            ctx.fillStyle = '#34d399';
+            ctx.beginPath();
+            ctx.arc(tf.toSx(tail.x), tf.toSy(tail.y), 4.0, 0, TWO_PI);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 4. GR 粒子本体与瞬时速度/有效引力矢量
+        const gx = state.gr.r * Math.cos(state.gr.phi);
+        const gy = state.gr.r * Math.sin(state.gr.phi);
+        const gSx = tf.toSx(gx);
+        const gSy = tf.toSy(gy);
+
+        if (state.showVectors && state.gr.status === 'active') {
+          const erx = Math.cos(state.gr.phi);
+          const ery = Math.sin(state.gr.phi);
+          const ephix = -ery;
+          const ephiy = erx;
+
+          const vphi = state.gr.L / state.gr.r;
+          const vx = state.gr.vr * erx + vphi * ephix;
+          const vy = state.gr.vr * ery + vphi * ephiy;
+          const vNorm = Math.hypot(vx, vy) || 1.0;
+
+          drawArrow2D(ctx, gSx, gSy, gSx + (vx / vNorm) * 34, gSy - (vy / vNorm) * 34, '#f8fafc', 1.9, 'v');
+          // 径向引力拉拽指示
+          drawArrow2D(ctx, gSx, gSy, gSx - erx * 26, gSy + ery * 26, '#fb7185', 1.9, 'F_GR');
+        }
+
+        // 粒子核心光球
+        ctx.save();
+        const pCol = state.kappa === 0 ? '#f59e0b' : '#38bdf8';
+        const pGlow = ctx.createRadialGradient(gSx, gSy, 1, gSx, gSy, 16);
+        pGlow.addColorStop(0, '#ffffff');
+        pGlow.addColorStop(0.35, pCol);
+        pGlow.addColorStop(1, 'rgba(6, 9, 19, 0)');
+        ctx.fillStyle = pGlow;
+        ctx.beginPath();
+        ctx.arc(gSx, gSy, 16, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(gSx, gSy, 4.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.restore();
+
+        // 5. 可拖拽发射瞄准手柄 (绿色准星圆环)
+        const handleWx = state.kappa === 0 ? -15.5 * M : state.r0 * M;
+        const handleWy = state.kappa === 0 ? state.b * M : 0.0;
+        const hSx = tf.toSx(handleWx);
+        const hSy = tf.toSy(handleWy);
+
+        ctx.save();
+        if (state.kappa === 0) {
+          // 绘制水平瞄准参考虚线
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.35)';
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(hSx, tf.cy);
+          ctx.lineTo(hSx, hSy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.strokeStyle = '#34d399';
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.22)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.arc(hSx, hSy, 8.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'left';
+        ctx.fillText(state.kappa === 0 ? `拖动调节 b=${state.b.toFixed(2)}M` : `拖动调节 r₀=${state.r0.toFixed(1)}M`, hSx + 12, hSy + 3);
+        ctx.restore();
+      }
+
+      /**
+       * 模式二渲染：25 束平行光线引力透镜 + 可拖拽背景恒星 + 实时爱因斯坦环望远镜视场
+       */
+      function renderLensingModeContent(ctx, w, h, tf) {
+        const M = state.M;
+        const { rays, sourceX, sourceY, obsX } = state.lensing;
+
+        // 1. 光轴参考虚线
+        ctx.save();
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.24)';
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(0, tf.cy);
+        ctx.lineTo(w, tf.cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // 2. 绘制 25 束弯曲光线及流动的光波脉冲点
+        const pulsePhase = (state.lambda * 0.45) % 1.0;
+        rays.forEach((ray) => {
+          if (ray.pts.length < 2) return;
+          let strokeCol = 'rgba(56, 189, 248, 0.55)';
+          let lw = 1.5;
+          if (ray.category === 'lower') {
+            strokeCol = 'rgba(251, 113, 133, 0.55)';
+          } else if (ray.category === 'critical') {
+            strokeCol = 'rgba(245, 158, 11, 0.92)';
+            lw = 2.2;
+          } else if (ray.category === 'captured') {
+            strokeCol = 'rgba(251, 113, 133, 0.28)';
+            lw = 1.2;
+          }
+
+          ctx.save();
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ray.pts.forEach((pt, idx) => {
+            const sx = tf.toSx(pt.x);
+            const sy = tf.toSy(pt.y);
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+
+          // 沿光线流动的光子波包脉冲
+          const idxPulse = Math.min(ray.pts.length - 1, Math.floor(pulsePhase * ray.pts.length));
+          const pPt = ray.pts[idxPulse];
+          ctx.fillStyle = ray.category === 'critical' ? '#fde047' : '#ffffff';
+          ctx.beginPath();
+          ctx.arc(tf.toSx(pPt.x), tf.toSy(pPt.y), ray.category === 'critical' ? 2.6 : 1.9, 0, TWO_PI);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 3. 右侧观测者望远镜位置标记
+        const obsSx = tf.toSx(obsX);
+        const obsSy = tf.cy;
+        ctx.save();
+        ctx.fillStyle = '#34d399';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(obsSx, obsSy, 6.5, 0, TWO_PI);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'center';
+        ctx.fillText('观测者望远镜', obsSx, obsSy + 19);
+        ctx.restore();
+
+        // 4. 左侧可拖拽背景恒星光源
+        const srcSx = tf.toSx(sourceX);
+        const srcSy = tf.toSy(sourceY);
+        ctx.save();
+        const starHalo = ctx.createRadialGradient(srcSx, srcSy, 2, srcSx, srcSy, 24);
+        starHalo.addColorStop(0, '#ffffff');
+        starHalo.addColorStop(0.3, '#fde047');
+        starHalo.addColorStop(0.7, 'rgba(245, 158, 11, 0.35)');
+        starHalo.addColorStop(1, 'rgba(6, 9, 19, 0)');
+        ctx.fillStyle = starHalo;
+        ctx.beginPath();
+        ctx.arc(srcSx, srcSy, 24, 0, TWO_PI);
+        ctx.fill();
+
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(srcSx, srcSy, 11, 0, TWO_PI);
+        ctx.stroke();
+
+        ctx.font = '700 10px ui-monospace, monospace';
+        ctx.fillStyle = '#fde047';
+        ctx.textAlign = 'center';
+        ctx.fillText('背景恒星 (可拖动)', srcSx, srcSy - 16);
+        ctx.restore();
+
+        // 5. 右上角嵌入式“观测者望远镜视场 (Observer Telescope View)”实时渲染爱因斯坦环/引力弧
+        renderObserverTelescopeInset(ctx, w, h);
+      }
+
+      /**
+       * 实时渲染右上角观测者望远镜视场：
+       * 根据光源角位置 β 与精确偏折表 α̂(b)，渲染爱因斯坦环或双引力透镜切向弧
+       */
+      function renderObserverTelescopeInset(ctx, w, h) {
+        const M = state.M;
+        const boxSize = Math.min(182, Math.max(138, w * 0.19));
+        const bx = w - boxSize - 14;
+        const by = 14;
+        const cx = bx + boxSize * 0.5;
+        const cy = by + boxSize * 0.56;
+        const maxR = boxSize * 0.40;
+
+        ctx.save();
+        ctx.fillStyle = 'rgba(4, 7, 16, 0.92)';
+        drawRoundRect(ctx, bx, by, boxSize, boxSize + 14, 10);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.48)';
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        ctx.font = '700 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#34d399';
+        ctx.textAlign = 'center';
+        ctx.fillText('观测者望远镜视场 (Einstein Ring)', cx, by + 14);
+
+        // 望远镜十字刻度环
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, maxR, 0, TWO_PI);
+        ctx.stroke();
+
+        const D_L = state.lensing.obsX;
+        const D_LS = Math.abs(state.lensing.sourceX);
+        const D_S = D_L + D_LS;
+        const betaY = state.lensing.sourceY / D_S; // 源角偏离 (rad)
+        const bCrit = 3.0 * SQRT3 * M;
+        const thetaCrit = bCrit / D_L;
+        const thetaScale = maxR / (thetaCrit * 2.25);
+
+        // 2D 网格光线反向映射：扫描望远镜视场像素角 (tx, ty) -> 追踪到源平面 (sx, sy)
+        const gridN = 46;
+        const cellStep = (maxR * 2.0) / gridN;
+        const sourceAngularR = 0.022;
+
+        for (let ix = 0; ix < gridN; ix++) {
+          for (let iy = 0; iy < gridN; iy++) {
+            const px = -maxR + (ix + 0.5) * cellStep;
+            const py = -maxR + (iy + 0.5) * cellStep;
+            const rPix = Math.hypot(px, py);
+            if (rPix > maxR) continue;
+
+            const theta = rPix / thetaScale;
+            const bAbs = theta * D_L;
+            if (bAbs <= bCrit) continue; // 黑洞阴影内部无背景星光
+
+            const alpha = lookupExactDeflection(bAbs);
+            // 透镜方程：源平面角坐标 = 像平面角坐标 * (1 - (D_LS/D_S)*(alpha/theta))
+            const shrink = 1.0 - (D_LS / D_S) * (alpha / Math.max(1e-6, theta));
+            const sxAng = (px / thetaScale) * shrink;
+            const syAng = (-py / thetaScale) * shrink; // 屏幕 y 向下，物理 y 向上
+
+            const distToStar = Math.hypot(sxAng, syAng - betaY);
+            if (distToStar < sourceAngularR * 2.4) {
+              const intensity = Math.exp(-(distToStar * distToStar) / (sourceAngularR * sourceAngularR * 0.65));
+              ctx.fillStyle = `rgba(253, 224, 71, ${Math.min(0.98, intensity).toFixed(2)})`;
+              ctx.fillRect(cx + px - cellStep * 0.55, cy + py - cellStep * 0.55, cellStep * 1.15, cellStep * 1.15);
+            }
+          }
+        }
+
+        // 中央黑洞阴影轮廓 (b_crit)
+        const shadowPx = thetaCrit * thetaScale;
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.arc(cx, cy, shadowPx, 0, TWO_PI);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(251, 113, 133, 0.65)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      function renderMainViewport() {
+        const { ctx, w, h } = setupHiDPICanvas(mainCanvas);
+        const tf = getViewportTransform(w, h);
+
+        // 1. 深空宇宙背景与恒星点阵
+        const bg = ctx.createRadialGradient(tf.cx, tf.cy, 10, tf.cx, tf.cy, Math.max(w, h) * 0.82);
+        bg.addColorStop(0, '#0c1428');
+        bg.addColorStop(1, '#04070f');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+
+        state.stars.forEach((st) => {
+          ctx.fillStyle = st.tint;
+          ctx.globalAlpha = st.alpha;
+          ctx.beginPath();
+          ctx.arc(st.nx * w, st.ny * h, st.size, 0, TWO_PI);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1.0;
+
+        // 2. 时空曲率嵌入网格
+        if (state.showGrid) {
+          renderWarpedSpacetimeGrid(ctx, w, h, tf);
+        }
+
+        // 3. 模式专属物理内容
+        if (state.mode === 'geodesic') {
+          renderGeodesicModeContent(ctx, w, h, tf);
+        } else {
+          renderLensingModeContent(ctx, w, h, tf);
+        }
+
+        // 4. 史瓦西黑洞视界与特征半径环 (置于光线之上确保奇点阴影清晰锐利)
+        renderSchwarzschildBlackHole(ctx, tf);
+      }
+
+      // ==========================================================================
+      // 9. 底部三联同步遥测图表渲染
+      // ==========================================================================
+      function drawChartFrame(ctx, pad, plotW, plotH, xMin, xMax, yMin, yMax) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.font = '500 9.5px ui-monospace, monospace';
+        ctx.fillStyle = '#64748b';
+        ctx.textAlign = 'right';
+
+        for (let i = 0; i <= 3; i++) {
+          const frac = i / 3;
+          const py = pad.top + plotH - frac * plotH;
+          const val = yMin + frac * (yMax - yMin);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(2), pad.left - 5, py + 3);
+        }
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        ctx.textAlign = 'center';
+        ctx.fillText(`${xMin.toFixed(1)}`, pad.left + 10, pad.top + plotH + 14);
+        ctx.fillText(`${((xMin + xMax) * 0.5).toFixed(1)}`, pad.left + plotW * 0.5, pad.top + plotH + 14);
+        ctx.fillText(`${xMax.toFixed(1)}`, pad.left + plotW - 10, pad.top + plotH + 14);
+        ctx.restore();
+      }
+
+      function renderBottomCharts() {
+        const M = state.M;
+
+        // ---- Chart 1: 有效势阱 V_eff(r) 与能量能级 ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart1Canvas);
+          const pad = { top: 16, right: 14, bottom: 24, left: 46 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#04070f';
+          ctx.fillRect(0, 0, w, h);
+
+          const rMin = 2.02 * M;
+          const rMax = state.kappa === 0 ? 16.0 * M : 24.0 * M;
+          const eLevel = getCurrentEnergyLevel();
+
+          let yMin = 0.0;
+          let yMax = 0.05;
+          if (state.kappa === 0) {
+            const peak = 1.0 / (54.0 * M * M);
+            yMin = 0.0;
+            yMax = Math.max(peak * 1.45, eLevel * 1.25);
+          } else {
+            yMin = -0.14;
+            yMax = 0.04;
+          }
+
+          const toPx = (r) => pad.left + ((r - rMin) / (rMax - rMin)) * plotW;
+          const toPy = (v) => pad.top + plotH - ((Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * plotH;
+
+          drawChartFrame(ctx, pad, plotW, plotH, rMin / M, rMax / M, yMin, yMax);
+
+          // 1. 牛顿对照有效势 (紫虚线)
+          ctx.save();
+          ctx.strokeStyle = 'rgba(167, 139, 250, 0.68)';
+          ctx.setLineDash([4, 3]);
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const rv = rMin + (i / steps) * (rMax - rMin);
+            const vv = evalEffectivePotential(rv, false);
+            const sx = toPx(rv);
+            const sy = toPy(vv);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 2. GR 有效势曲线 (青色实线)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const rv = rMin + (i / steps) * (rMax - rMin);
+            const vv = evalEffectivePotential(rv, true);
+            const sx = toPx(rv);
+            const sy = toPy(vv);
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          }
+          ctx.stroke();
+
+          // 3. 粒子能量能级水平线 (翡翠绿)
+          const eSy = toPy(eLevel);
+          ctx.strokeStyle = 'rgba(52, 211, 153, 0.8)';
+          ctx.setLineDash([5, 3]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, eSy);
+          ctx.lineTo(pad.left + plotW, eSy);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 4. 实时粒子半径 r(λ) 发光标记点
+          const rCur = Math.min(rMax, Math.max(rMin, state.gr.r));
+          const dotX = toPx(rCur);
+          const dotY = eSy;
+          ctx.fillStyle = '#fb7185';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, 4.5, 0, TWO_PI);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        const hist = state.history;
+        if (hist.length < 2) return;
+        const xMin = hist[0].lam;
+        const xMax = Math.max(xMin + 0.5, hist[hist.length - 1].lam);
+
+        // ---- Chart 2: 径向坐标演化 r(λ) (GR vs 牛顿) ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart2Canvas);
+          const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#04070f';
+          ctx.fillRect(0, 0, w, h);
+
+          let yMax = 16.0;
+          hist.forEach((d) => { yMax = Math.max(yMax, d.rGR * 1.12, d.rNewton * 1.12); });
+          yMax = Math.min(35.0, yMax);
+
+          const toX = (d) => pad.left + ((d.lam - xMin) / (xMax - xMin)) * plotW;
+          const toY = (v) => pad.top + plotH - (Math.min(yMax, v) / yMax) * plotH;
+
+          drawChartFrame(ctx, pad, plotW, plotH, xMin, xMax, 0.0, yMax);
+
+          // r_s = 2M 视界红线
+          const rsY = toY(2.0);
+          ctx.save();
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.55)';
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, rsY);
+          ctx.lineTo(pad.left + plotW, rsY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // 牛顿对照 r_N(λ) 虚线
+          if (state.showNewton) {
+            ctx.strokeStyle = 'rgba(167, 139, 250, 0.75)';
+            ctx.setLineDash([4, 3]);
+            ctx.lineWidth = 1.7;
+            ctx.beginPath();
+            hist.forEach((d, idx) => {
+              const px = toX(d);
+              const py = toY(d.rNewton);
+              if (idx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+            ctx.setLineDash([]);
+          }
+
+          // GR 径向坐标 r_GR(λ)
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          hist.forEach((d, idx) => {
+            const px = toX(d);
+            const py = toY(d.rGR);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // ---- Chart 3: 引力时间膨胀 dτ/dt = √(1 - 2M/r) 与红移因子 ----
+        {
+          const { ctx, w, h } = setupHiDPICanvas(chart3Canvas);
+          const pad = { top: 16, right: 14, bottom: 24, left: 42 };
+          const plotW = w - pad.left - pad.right;
+          const plotH = h - pad.top - pad.bottom;
+
+          ctx.fillStyle = '#04070f';
+          ctx.fillRect(0, 0, w, h);
+
+          const toX = (d) => pad.left + ((d.lam - xMin) / (xMax - xMin)) * plotW;
+          const toYDilation = (v) => pad.top + plotH - Math.max(0, Math.min(1.05, v)) * (plotH / 1.05);
+          const toYRedshift = (z) => pad.top + plotH - (Math.min(4.0, z) / 4.0) * plotH;
+
+          drawChartFrame(ctx, pad, plotW, plotH, xMin, xMax, 0.0, 1.0);
+
+          ctx.save();
+          // 红移因子 z = (1 - 2M/r)^(-1/2) - 1 (珊瑚红)
+          ctx.strokeStyle = 'rgba(251, 113, 133, 0.72)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          hist.forEach((d, idx) => {
+            const px = toX(d);
+            const py = toYRedshift(d.redshift);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+
+          // 时间膨胀 dτ/dt (翡翠绿)
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          hist.forEach((d, idx) => {
+            const px = toX(d);
+            const py = toYDilation(d.dilation);
+            if (idx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function renderAll() {
+        updateMetricsAndStatus();
+        renderMainViewport();
+        renderBottomCharts();
+      }
+
+      // ==========================================================================
+      // 10. 动画循环与鼠标/触摸画布直接交互
+      // ==========================================================================
+      function setPlayState(playing) {
+        state.isPlaying = playing;
+        playIcon.textContent = playing ? '❚❚' : '▶';
+        playText.textContent = playing ? '暂停' : '播放';
+      }
+
+      function animateLoop(timestamp) {
+        try {
+          if (state.lastFrameTime === null) {
+            state.lastFrameTime = timestamp;
+          }
+          const rawDt = (timestamp - state.lastFrameTime) / 1000.0;
+          state.lastFrameTime = timestamp;
+          const dt = Math.min(rawDt, 0.05);
+
+          if (state.isPlaying) {
+            if (state.mode === 'geodesic') {
+              stepMode1Simulation(dt);
+            } else {
+              state.lambda += dt * 1.4 * state.speed;
+            }
+            state.histAccum += dt;
+            recordTelemetry(false);
+          }
+
+          renderAll();
+        } catch (err) {
+          console.error('史瓦西测地线仿真异常:', err);
+        }
+        requestAnimationFrame(animateLoop);
+      }
+
+      // 事件监听绑定
+      tabGeodesic.addEventListener('click', () => {
+        if (state.mode === 'geodesic') return;
+        state.mode = 'geodesic';
+        state.preset = 'photon_whirl';
+        state.kappa = 0;
+        state.b = 5.202;
+        syncModeAndSlidersUI();
+        resetSimulation();
+        setPlayState(true);
+      });
+
+      tabLensing.addEventListener('click', () => {
+        if (state.mode === 'lensing') return;
+        state.mode = 'lensing';
+        state.preset = 'einstein_ring';
+        syncModeAndSlidersUI();
+        resetSimulation();
+        setPlayState(true);
+      });
+
+      btnPhoton.addEventListener('click', () => {
+        if (state.kappa === 0) return;
+        state.kappa = 0;
+        state.preset = 'photon_whirl';
+        state.b = 5.202;
+        syncModeAndSlidersUI();
+        resetSimulation();
+      });
+
+      btnMassive.addEventListener('click', () => {
+        if (state.kappa === 1) return;
+        state.kappa = 1;
+        state.preset = 'mercury_precession';
+        state.Ltilde = 3.65;
+        state.r0 = 14.0;
+        state.vr0 = 0.0;
+        syncModeAndSlidersUI();
+        resetSimulation();
+      });
+
+      playPauseBtn.addEventListener('click', () => {
+        setPlayState(!state.isPlaying);
+      });
+
+      stepBtn.addEventListener('click', () => {
+        setPlayState(false);
+        if (state.mode === 'geodesic') stepMode1Simulation(0.04);
+        else state.lambda += 0.1;
+        recordTelemetry(true);
+        renderAll();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        resetSimulation();
+        setPlayState(true);
+      });
+
+      clearTrailsBtn.addEventListener('click', () => {
+        state.gr.trail = state.gr.trail.slice(-1);
+        state.newton.trail = state.newton.trail.slice(-1);
+        state.extraPhotons = [];
+        renderAll();
+      });
+
+      document.getElementById('tgNewton').addEventListener('change', (e) => { state.showNewton = e.target.checked; renderAll(); });
+      document.getElementById('tgGrid').addEventListener('change', (e) => { state.showGrid = e.target.checked; renderAll(); });
+      document.getElementById('tgRadii').addEventListener('change', (e) => { state.showRadii = e.target.checked; renderAll(); });
+      document.getElementById('tgVectors').addEventListener('change', (e) => { state.showVectors = e.target.checked; renderAll(); });
+
+      toggleTheoryBtn.addEventListener('click', () => {
+        const isHidden = formulaBox.classList.toggle('hidden');
+        toggleTheoryBtn.textContent = isHidden ? '展开公式' : '折叠公式';
+      });
+
+      // 主时空画布交互：拖拽瞄准手柄 / 拖拽背景恒星 / 点击发射测试光子
+      const pointerState = {
+        mode: 'none', // 'none' | 'drag_handle' | 'drag_source' | 'pan'
+        startX: 0,
+        startY: 0,
+        moved: false
+      };
+
+      mainCanvas.addEventListener('pointerdown', (e) => {
+        const rect = mainCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const tf = getViewportTransform(rect.width, rect.height);
+        const M = state.M;
+
+        pointerState.startX = sx;
+        pointerState.startY = sy;
+        pointerState.moved = false;
+
+        if (state.mode === 'geodesic') {
+          const handleWx = state.kappa === 0 ? -15.5 * M : state.r0 * M;
+          const handleWy = state.kappa === 0 ? state.b * M : 0.0;
+          const distHandle = Math.hypot(sx - tf.toSx(handleWx), sy - tf.toSy(handleWy));
+          if (distHandle < 22) {
+            pointerState.mode = 'drag_handle';
+          } else {
+            pointerState.mode = 'pan';
+          }
+        } else {
+          const distSrc = Math.hypot(sx - tf.toSx(state.lensing.sourceX), sy - tf.toSy(state.lensing.sourceY));
+          if (distSrc < 28) {
+            pointerState.mode = 'drag_source';
+          } else {
+            pointerState.mode = 'pan';
+          }
+        }
+
+        mainCanvas.setPointerCapture(e.pointerId);
+      });
+
+      mainCanvas.addEventListener('pointermove', (e) => {
+        if (pointerState.mode === 'none') return;
+        const rect = mainCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        const dx = sx - pointerState.startX;
+        const dy = sy - pointerState.startY;
+        if (Math.hypot(dx, dy) > 4) pointerState.moved = true;
+
+        const tf = getViewportTransform(rect.width, rect.height);
+        const wx = tf.toWx(sx);
+        const wy = tf.toWy(sy);
+        const M = state.M;
+
+        if (pointerState.mode === 'drag_handle') {
+          state.preset = 'custom';
+          if (state.kappa === 0) {
+            state.b = Math.max(2.2, Math.min(11.5, wy / M));
+            const sl = document.getElementById('slImpactB');
+            const vl = document.getElementById('valImpactB');
+            if (sl) sl.value = state.b.toFixed(3);
+            if (vl) vl.textContent = `${state.b.toFixed(3)} M`;
+          } else {
+            state.r0 = Math.max(4.8, Math.min(23.0, Math.hypot(wx, wy) / M));
+            const sl = document.getElementById('slR0');
+            const vl = document.getElementById('valR0');
+            if (sl) sl.value = state.r0.toFixed(2);
+            if (vl) vl.textContent = state.r0.toFixed(2);
+          }
+          resetSimulation();
+        } else if (pointerState.mode === 'drag_source') {
+          state.lensing.sourceX = Math.max(-17.0 * M, Math.min(-4.5 * M, wx));
+          state.lensing.sourceY = Math.max(-6.0 * M, Math.min(6.0 * M, wy));
+          const sl = document.getElementById('slSrcY');
+          const vl = document.getElementById('valSrcY');
+          if (sl) sl.value = (state.lensing.sourceY / M).toFixed(2);
+          if (vl) vl.textContent = (state.lensing.sourceY / M).toFixed(2);
+          updateMetricsAndStatus();
+          renderAll();
+        } else if (pointerState.mode === 'pan') {
+          state.panX += (sx - pointerState.startX) / tf.scale;
+          state.panY += (sy - pointerState.startY) / tf.scale;
+          pointerState.startX = sx;
+          pointerState.startY = sy;
+          if (!state.isPlaying) renderMainViewport();
+        }
+      });
+
+      mainCanvas.addEventListener('pointerup', (e) => {
+        if (pointerState.mode === 'none') return;
+        const rect = mainCanvas.getBoundingClientRect();
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+
+        // 若用户在模式一轻点空白处，立即从该位置向黑洞发射一束测试光子
+        if (!pointerState.moved && state.mode === 'geodesic' && pointerState.mode === 'pan') {
+          const tf = getViewportTransform(rect.width, rect.height);
+          spawnClickPhoton(tf.toWx(sx), tf.toWy(sy));
+          if (!state.isPlaying) renderMainViewport();
+        }
+
+        pointerState.mode = 'none';
+        mainCanvas.releasePointerCapture(e.pointerId);
+      });
+
+      mainCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 0.90 : 1.11;
+        state.viewRadiusM = Math.max(6.0, Math.min(42.0, state.viewRadiusM * factor));
+        if (!state.isPlaying) renderMainViewport();
+      }, { passive: false });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON' && document.activeElement.tagName !== 'INPUT') {
+          e.preventDefault();
+          playPauseBtn.click();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        renderAll();
+      });
+
+      window.onload = function () {
+        initStarfield();
+        buildPresetsUI();
+        syncModeAndSlidersUI();
+        resetSimulation();
+        requestAnimationFrame(animateLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
